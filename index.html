@@ -5846,8 +5846,9 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <!-- ── 工具调用 ──（v135-p：#5 从「输出与续写」拆出，工具相关设置集中一处；纯挪位，id 与存储键不变） -->
       <div class="sec-label">工具调用</div>
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4.5 4.5 0 0 0-6.1 5.9L4 16.8V20h3.2l4.4-4.4a4.5 4.5 0 0 0 5.9-6.1L14.6 12.4l-3-3z"/></svg></div>
-        <div class="f-group" style="margin:8px 0 6px"><label>工具连续调用轮数 <span class="lb-note">（默认 2；0 = 关闭续答）</span></label>
-          <div class="sel"><select id="out-tools"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div></div>
+        <div class="f-group" style="margin:8px 0 6px"><label>工具连续调用轮数 <span class="lb-note">（默认 2；长任务可设 10–30；0 = 关闭续答）</span></label>
+          <div class="sel"><select id="out-tools"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20（长任务）</option><option value="30">30（深度长任务）</option></select></div></div>
+        <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">长任务模式（自动多步执行）</div><div class="tog-s">开启后，工具连续调用自动保底 15 步（或按上方所选更高步数），对话中显示实时步数进度条并支持随时点「停止」中止。</div></div><div class="sw2" id="out-longtask"></div></div>
         <div class="f-group" style="margin:10px 0 6px"><label>蓝牙每回复调用上限 <span class="lb-note">（默认 4；0 = 不限）</span></label>
           <div class="sel"><select id="out-btcap"><option value="0">0（不限）</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="10">10</option></select></div></div><!-- v136-p：①两枚上限设置并排绑定（纯挪位，id 与存储键不变） -->
         <p class="hint">连续调用轮数：取数类指令（外部工具 / MCP / 记忆检索 / 定位 天气 手机状态 / 蓝牙读取 / 查看动态等）的结果立即回传，TA 在同一条回复后接着作答、并可再次调用，最多此轮数；动作类指令（写记忆 / 留便笺 / 写日历 / 蓝牙写入 / 发动态 / 播放器等）不触发续答，成败随你的下一条消息回传；设为 0 时取数类同样随下一条消息回传。蓝牙上限：同一条回复内 bt_read＋bt_write 的合计次数，超出的不执行并告知 TA；bt_status 查询不计数；开启「调用确认」后你点「执行」的调用不受限。写入 Blog 与生图执行完也会续答一次（不算动作类、也不在下方六枚按钮之列），只受轮数约束。<!-- v136-p：①文案精简合并（v84-m r1 / 手机端 / v135-p：#5 原两段说明并轨） --></p>
@@ -5875,6 +5876,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       
       <div class="sec-label">Presence — 定时推送</div>
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 2.4H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
+        <div class="tog"><div class="tog-m"><div class="tog-t">AI 自主接力定时唤醒</div><div class="tog-s">独立于下方固定间隔定时：允许 TA 在回复中自己约定「多久后 / 几点醒来做什么」，到点自动醒来发消息或继续调工具推进任务，并可接力设下一次唤醒。关掉下方固定间隔「定时推送」也不影响本功能。</div></div><div class="sw2" id="pres-ai-sched"></div></div>
+        <div id="pres-ai-sched-list" style="margin:6px 0 12px;font-size:12px;color:var(--t2)"></div>
         <div class="tog"><div class="tog-m"><div class="tog-t">定时推送</div><div class="tog-s">总开关。位于PWA任意页面到点触发：优先发社交圈动态（若开启且到发布间隔）→ 提醒日程 / 留笺（若开启且有临近事项）→ 否则主动开口发一条消息。目标是当前打开的对话，不在会话里则取最近打开过的那位。消息生成会调用该对话的 API。每位 AI 是否参与，可在 TA 的配置页「主动消息（定时推送）」里单独关闭。</div></div><div class="sw2" id="pres-hb"></div></div>
         <div class="tog" style="display:none"><div class="tog-m"><div class="tog-t">后台 Presence（系统级）</div><div class="tog-s">需要系统级后台调度支持（当前浏览器环境不可用）：应用被划掉/清后台后，由系统在约 15 分钟粒度上按本页模式与概率继续掷骰，命中先弹通知；点开通知回到应用那一刻才真正生成 TA 的这条消息。需在下方「通知」卡打开总开关与「AI 主动消息」，并允许系统通知权限。</div></div><div class="sw2" id="pres-bg"></div></div><!-- v115-m：任务书第二组·后台 Presence 开关 -->
         <div class="f-group" style="margin:12px 0 0"><label>触发模式</label><div class="sel"><select id="pres-mode"><option value="fixed">固定间隔</option><option value="rand">时段内随机</option></select></div></div><!-- fix-r4：定时推送模式（任务 2） -->
@@ -6080,7 +6083,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <input type="file" id="ic-import-file" multiple style="display:none">
       <div class="ic-cfg" id="ic-cfg">
         <div class="ic-cfg-row"><span class="ic-cfg-t">Script 自动模式<small>开 = 自动读取 Skill 连续执行 · 关 = 每步先确认</small></span><button class="ws-run-switch" id="ws-run-switch" type="button" title="ICode 执行模式：开 = 自动读取 Skill 并连续执行工作区操作；关 = 每一步先出确认卡，由你批准后再继续"><span class="ws-run-switch-label">Script</span><span class="ws-run-switch-track"><i class="ws-run-switch-knob"></i></span></button></div>
-        <div class="ic-cfg-row"><span class="ic-cfg-t">AI 连续操作<small>Script 自动模式生效 · HELP 不计次数</small></span><select id="ic-ai-rounds"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3（默认）</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+        <div class="ic-cfg-row"><span class="ic-cfg-t">AI 连续操作<small>Script 自动模式生效 · HELP 不计次数</small></span><select id="ic-ai-rounds"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3（默认）</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option></select></div>
         <button class="ic-cfg-row ic-cfg-link" id="ic-fine-open" type="button"><span class="ic-cfg-t">精细文件工具<small>检索工作区 · 读取上下文</small></span><span class="ic-cfg-val" id="ic-fine-state">未开启</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div id="ic-projs" class="ic-plist"></div>
@@ -8542,6 +8545,8 @@ function segmentAiText(text){
     else if(tag==='ctx'){op.path=wsAttr(attrs,'path');op.line=wsAttr(attrs,'line');op.span=wsAttr(attrs,'span');op.from=wsAttr(attrs,'from');op.to=wsAttr(attrs,'to');op.outline=wsAttr(attrs,'outline')}/* v221-p：+from/to/outline */
     else if(tag==='create'){op.path=wsAttr(attrs,'path');op.overwrite=/^(true|1|yes|是)$/i.test(wsAttr(attrs,'overwrite'))}
     else if(tag==='call'){op.say=wsAttr(attrs,'say')||wsAttr(attrs,'reason')}
+    else if(tag==='schedule'){op.after=wsAttr(attrs,'after')||wsAttr(attrs,'delay')||wsAttr(attrs,'in');op.at=wsAttr(attrs,'at')||wsAttr(attrs,'time');op.note=wsAttr(attrs,'note')||wsAttr(attrs,'prompt')||wsAttr(attrs,'reason')||body.trim();op.schedId=wsAttr(attrs,'id');op.urgent=/^(true|1|yes|是)$/i.test(wsAttr(attrs,'urgent'))}
+    else if(tag==='cancel_schedule'){op.schedId=wsAttr(attrs,'id');op.all=/^(true|1|yes|是)$/i.test(wsAttr(attrs,'all'))}
     else{op.path=wsAttr(attrs,'path')}
     if(!WS_META[tag]){op.tag=tag;op.type='unknown'}
     segs.push({type:'op',op:op});
@@ -10357,7 +10362,7 @@ function bindImgTaps(root){
       document.getElementById('imgview').classList.add('show')});
   });
 }
-const WS_META={score:['','Serenade · 夜曲'],unknown:['','未识别的指令'],delete:['','删文件'],call:['','来电邀请'],help:['','ICode Skill'],project:['','建项目'],read:['','读文件'],search:['','检索工作区'],ctx:['','读取上下文'],create:['','建文件'],edit:['','改文件'],run:['','跑代码'],gen_image:['','生成图片'],gen_video:['','生成视频'],make_docx:['','生成 Word'],make_pdf:['','生成 PDF'],make_xlsx:['','生成表格'],tool:['','调用工具'],ask:['','选项卡'],mem_search:['','检索记忆库'],mem_source:['','翻出处'],mem_write:['','写入记忆库'],blog_write:['','写入 Blog'],blog_edit:['','修改 Blog'],trip:['','Map · 出发'],trip_note:['','Map · 游记'],sticker:['','表情包'],cal_add:['','写入日历'],cal_edit:['','修改日历'],cal_del:['','移除日程'],cal_meet:['','更正纪念日'],cal_list:['','查询日程'],beyond_view:['','查看动态'],post:['','发布动态'],comment:['','评论动态'],repost:['','转发动态'],sig:['','更新签名'],music:['','播放器'],weather:['','天气'],loc:['','定位'],phone:['','手机状态'],payreq:['','支付请求'],beyond_inbox:['','查询互动收件箱']};/* v49h-m：操作卡去 emoji，与电脑端一致靠左侧竖杠与文字标识 */
+const WS_META={score:['','Serenade · 夜曲'],unknown:['','未识别的指令'],delete:['','删文件'],call:['','来电邀请'],schedule:['','自主定时唤醒'],cancel_schedule:['','取消自主定时'],help:['','ICode Skill'],project:['','建项目'],read:['','读文件'],search:['','检索工作区'],ctx:['','读取上下文'],create:['','建文件'],edit:['','改文件'],run:['','跑代码'],gen_image:['','生成图片'],gen_video:['','生成视频'],make_docx:['','生成 Word'],make_pdf:['','生成 PDF'],make_xlsx:['','生成表格'],tool:['','调用工具'],ask:['','选项卡'],mem_search:['','检索记忆库'],mem_source:['','翻出处'],mem_write:['','写入记忆库'],blog_write:['','写入 Blog'],blog_edit:['','修改 Blog'],trip:['','Map · 出发'],trip_note:['','Map · 游记'],sticker:['','表情包'],cal_add:['','写入日历'],cal_edit:['','修改日历'],cal_del:['','移除日程'],cal_meet:['','更正纪念日'],cal_list:['','查询日程'],beyond_view:['','查看动态'],post:['','发布动态'],comment:['','评论动态'],repost:['','转发动态'],sig:['','更新签名'],music:['','播放器'],weather:['','天气'],loc:['','定位'],phone:['','手机状态'],payreq:['','支付请求'],beyond_inbox:['','查询互动收件箱']};/* v49h-m：操作卡去 emoji，与电脑端一致靠左侧竖杠与文字标识 */
 var WS_ICON={
   folder:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a2 2 0 0 1 2-2h3.17a2 2 0 0 1 1.41.59l1.42 1.41h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/></svg>',
   file:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6l-4-4z"/><path d="M12 2v4h4"/></svg>',
@@ -12534,10 +12539,10 @@ function _parseThinkAny(raw){
   return{thinking:(p.thinking||'').trim(),reply:(p.reply||'').trim()};
 }
 
-const _ST_TAGS='ws_score|ws_help|ws_create|ws_edit|ws_read|ws_project|ws_run|ws_tool|ws_gen_image|ws_make_docx|ws_make_pdf|ws_make_xlsx|ws_ask|ws_post|ws_comment|ws_music|ws_weather|ws_sig|ws_mem_write|ws_blog_write|ws_blog_edit|ws_trip_note|ws_trip|ws_sticker|ws_mem_search|ws_cal_add|ws_cal_edit|ws_cal_del|ws_cal_meet|ws_cal_list|ws_beyond_view|ws_repost|ws_loc|ws_phone|ws_payreq|ws_beyond_inbox|ws_search|ws_ctx|cal_note|mem_create|mem_update|mem_delete|ws_call|ws_delete|ibvoice|ws_[a-z][a-z0-9_]*';/* v81-m r7：+ws_sig；v72-m：+Beyond/播放器/天气；v74-m r5：+记忆库写入/检索 */
+const _ST_TAGS='ws_score|ws_help|ws_create|ws_edit|ws_read|ws_project|ws_run|ws_tool|ws_gen_image|ws_make_docx|ws_make_pdf|ws_make_xlsx|ws_ask|ws_post|ws_comment|ws_music|ws_weather|ws_sig|ws_mem_write|ws_blog_write|ws_blog_edit|ws_trip_note|ws_trip|ws_sticker|ws_mem_search|ws_cal_add|ws_cal_edit|ws_cal_del|ws_cal_meet|ws_cal_list|ws_beyond_view|ws_repost|ws_loc|ws_phone|ws_payreq|ws_beyond_inbox|ws_search|ws_ctx|cal_note|mem_create|mem_update|mem_delete|ws_call|ws_schedule|ws_cancel_schedule|ws_delete|ibvoice|ws_[a-z][a-z0-9_]*';/* v81-m r7：+ws_sig；v72-m：+Beyond/播放器/天气；v74-m r5：+记忆库写入/检索 */
 function _stName(attrs){const m=String(attrs||'').match(/(?:path|file|filename|name|title)="([^"]*)"/i);return m?m[1]:''}
 function _stLabel(tag,attrs,busy){
-  const map={ws_score:'Serenade · 夜曲',ws_traces:'查看行迹',ws_help:'读取 ICode Skill',ws_create:'创建文件',ws_edit:'编辑文件',ws_read:'读取文件',ws_delete:'删除文件',ws_project:'创建项目',ws_run:'跑代码',ws_tool:'调用工具',ws_gen_image:'生成图像',ws_make_docx:'生成 Word',ws_make_pdf:'生成 PDF',ws_make_xlsx:'生成表格',ws_ask:'选项卡',ws_post:'发布动态',ws_comment:'评论动态',ws_music:'播放器',ws_weather:'天气',ws_sig:'更新签名',ws_mem_write:'写入记忆库',ws_blog_write:'写入 Blog',ws_blog_edit:'修改 Blog',ws_sticker:'表情包',ws_mem_search:'检索记忆库',ws_mem_source:'翻出处',ws_cal_add:'写入日历',ws_cal_edit:'修改日历',ws_cal_del:'移除日程',ws_cal_meet:'更正纪念日',ws_cal_list:'查询日程',ws_beyond_view:'查看动态',ws_repost:'转发动态',ws_loc:'定位',ws_phone:'手机状态',ws_beyond_inbox:'查询互动收件箱',ws_search:'检索工作区',ws_ctx:'读取上下文',ws_payreq:'支付请求',cal_note:'留下便笺',mem_create:'写入记忆',mem_update:'更新记忆',mem_delete:'删除记忆'};/* v82-m r2：文案与收尾操作卡（WS_META）同词 */
+  const map={ws_score:'Serenade · 夜曲',ws_traces:'查看行迹',ws_schedule:'设定自主定时',ws_cancel_schedule:'取消自主定时',ws_help:'读取 ICode Skill',ws_create:'创建文件',ws_edit:'编辑文件',ws_read:'读取文件',ws_delete:'删除文件',ws_project:'创建项目',ws_run:'跑代码',ws_tool:'调用工具',ws_gen_image:'生成图像',ws_make_docx:'生成 Word',ws_make_pdf:'生成 PDF',ws_make_xlsx:'生成表格',ws_ask:'选项卡',ws_post:'发布动态',ws_comment:'评论动态',ws_music:'播放器',ws_weather:'天气',ws_sig:'更新签名',ws_mem_write:'写入记忆库',ws_blog_write:'写入 Blog',ws_blog_edit:'修改 Blog',ws_sticker:'表情包',ws_mem_search:'检索记忆库',ws_mem_source:'翻出处',ws_cal_add:'写入日历',ws_cal_edit:'修改日历',ws_cal_del:'移除日程',ws_cal_meet:'更正纪念日',ws_cal_list:'查询日程',ws_beyond_view:'查看动态',ws_repost:'转发动态',ws_loc:'定位',ws_phone:'手机状态',ws_beyond_inbox:'查询互动收件箱',ws_search:'检索工作区',ws_ctx:'读取上下文',ws_payreq:'支付请求',cal_note:'留下便笺',mem_create:'写入记忆',mem_update:'更新记忆',mem_delete:'删除记忆'};/* v82-m r2：文案与收尾操作卡（WS_META）同词 */
   const n=_stName(attrs),base=(tag==='ws_blog_edit'&&/\/\s*$/.test(String(attrs||'')))?'读取日志':(map[tag]||tag);/* v266-p：自闭合 ws_blog_edit＝读回全文，芯片不再写「修改 Blog」 */
   return (busy?'正在'+base:base)+(n?(' · '+n):'')+(busy?'…':'');
 }
@@ -13283,6 +13288,7 @@ async function genReply(cfg,internalCtx){
     if(_quietM)try{const _clS9=await loadCALL();const _clE9=_callEffMerge(_clS9,(cfg&&cfg.id)||'');if(_clE9&&_clE9.vbOn&&cfg&&!cfg._group)parts.push(_ibVoiceClause(_clE9.vbLang||'')+(typeof _ibToneClause==='function'?_ibToneClause(cfg):''))}catch(e){}
     if(!_quietM)try{const _clSp=await loadCALL();
       if(_clSp&&_clSp.on!==false&&cfg&&!cfg._group&&_clSp.perApi&&_clSp.perApi[cfg.id]&&_clSp.perApi[cfg.id].procall)parts.push(_PROCALL_INSTR_BLOCK);
+      try{if(!_quietM&&cfg&&!cfg._group&&window._ibSched&&window._ibSched.enabled()){var _sb9=window._ibSched.instrFor(cfg.id);if(_sb9)parts.push(_sb9)}}catch(e){}
     }catch(e){}/* 通话协议（默认开；关掉开关即整块摘除）；外语子句按当前 API 的有效朗读语言 */
     if(!_quietM)parts.push(_VOICEMSG_TONE_NOTE.replace(/^\n+/,''));/* v327-p：语音消息声学语气说明常驻（非安静频道），与手机端同位 */
     if(!_quietM)try{var _tr9=(window._ibTrc&&_ibTrc.instr)?_ibTrc.instr(cfg):'';if(_tr9)parts.push(_tr9)}catch(e){}
@@ -13541,9 +13547,9 @@ async function execToolOp(op){
   if(!tool)return{ok:false,detail:'未找到名为「'+name+'」的工具'};
   return await ibToolFetch(tool,args);
 }
-const EXEC_WS={unknown:1,delete:1,help:1,tool:1,search:1,ctx:1,gen_image:1,gen_video:1,project:1,read:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,mem_search:1,mem_source:1,mem_write:1,blog_write:1,blog_edit:1,trip:1,trip_note:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,cal_list:1,beyond_view:1,call:1};
+const EXEC_WS={unknown:1,delete:1,help:1,tool:1,search:1,ctx:1,gen_image:1,gen_video:1,project:1,read:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,mem_search:1,mem_source:1,mem_write:1,blog_write:1,blog_edit:1,trip:1,trip_note:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,cal_list:1,beyond_view:1,call:1,schedule:1,cancel_schedule:1};
 const WORKSPACE_EXEC_M={help:1,project:1,read:1,search:1,ctx:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,delete:1};
-const _WS_SIDE_EFFECT_M={delete:1,trip_note:1,mem_write:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,call:1};/* v327-p：游记写入与来电属动作类 */
+const _WS_SIDE_EFFECT_M={delete:1,trip_note:1,mem_write:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,call:1,schedule:1,cancel_schedule:1};/* v327-p：游记写入与来电属动作类 */
 function _wsSideEffectM(r){if(!r)return false;if(r.type==='trip_note'&&r.mode==='read')return false;/* v327-p：读回游记是取数，不是动作 */if(_WS_SIDE_EFFECT_M[r.type])return true;if(r.type==='tool'&&/^bt_write$/i.test(String(r.name||'')))return true;return false}
 
 function _wsTrigKindM(r){if(!r)return '';if(r.type==='tool'){var n=String(r.name||'');if(/^mcp\./i.test(n))return 'mcp';if(/^bt_/i.test(n))return 'bt';return 'http'}if(r.type==='mem_search'||r.type==='mem_source')return 'mem';if(r.type==='beyond_view'||r.type==='cal_list'||r.type==='traces')return 'view';if(r.type==='trip')return 'trip';if(r.type==='trip_note'&&r.mode==='read')return 'view';/* v327-p：读回游记归「查看」 */if(r.type==='blog_write')return 'blog';if(r.type==='blog_edit')return r.mode==='read'?'view':'blog';return ''}/* v266-p：写入 / 修改 Blog 归「blog」类（默认续答，可在续答触发范围里熄灭）；读回日志归「查看」类 */
@@ -13769,9 +13775,25 @@ async function _appendWorkspaceStepM(cfg,rootAm,text,usage){
   let p=null;try{p=procToolOps(cfg,rootAm);_toolPW.set(rootAm,p);await p}catch(e){}
   return rootAm;
 }
+function _ibLtBarSet(step,cap,onStop){
+  try{
+    var bar=document.getElementById('ib-lt-bar');
+    if(!step){if(bar)bar.style.display='none';return}
+    if(!bar){
+      bar=document.createElement('div');bar.id='ib-lt-bar';
+      bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:82px;z-index:9990;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(18,24,36,.88);color:#fff;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14)';
+      bar.innerHTML='<span id="ib-lt-txt"></span><button type="button" id="ib-lt-stop" style="border:none;background:rgba(255,95,86,.9);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer">停止</button>';
+      document.body.appendChild(bar);
+    }
+    var tx=document.getElementById('ib-lt-txt');if(tx)tx.textContent='长任务执行中 · 第 '+step+' / '+cap+' 步';
+    var btn=document.getElementById('ib-lt-stop');if(btn)btn.onclick=function(){try{if(onStop)onStop()}catch(e){}};
+    bar.style.display='flex';
+  }catch(e){}
+}
 async function _runToolLoopStateM(st){
-  while(st.guard<Math.max(4,(st.wsMode?st.wsCap:st.toolCap)+4)){
-    if(st.signal&&st.signal.aborted){st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);return}
+  try{
+  while(st.guard<Math.max(4,(st.wsMode?st.wsCap:st.toolCap)+6)){
+    if((st.signal&&st.signal.aborted)||(st._localAc&&st._localAc.signal.aborted)){st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);return}
     try{const p0=st.lastAm&&_toolPW.get(st.lastAm);if(p0)await p0}catch(e){}try{const p1=st.lastAm&&_ibPW.get(st.lastAm);if(p1)await p1}catch(e){}
     const _rsAll=((st.lastAm&&st.lastAm.wsResults)||[]);
     if(_rsAll.some(r=>r&&r.pendingConfirm)){
@@ -13789,10 +13811,20 @@ async function _runToolLoopStateM(st){
     const onlyHelp=pending.length?pending.every(r=>r.type==='help'):false;/* v124-p：#1 纯信箱续答按普通轮计入 toolRounds 配额 */
     const cap=st.wsMode?st.wsCap:st.toolCap;
     if(!onlyHelp&&st.used>=cap&&!(_trigR.some(r=>r.type==='trip'&&r.ok)&&(st.trB=(st.trB||0)+1)<=2)){st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);return}/* v327-p：出发拿到资料这一步总要续答（最多两次） */
-    st.h=st.h.concat([{role:'assistant',content:st.stepTxt},{role:'user',content:'［系统：以下为你刚才调用的工具/数据结果，请据此继续当前任务；仍可继续调用，但不要重复相同参数的调用。］'}]);
+    var _stepNo=st.used+1;
+    if(cap>=5&&!onlyHelp){
+      if(!st._localAc)st._localAc=new AbortController();
+      if(st.signal&&!st._sigLinked){st._sigLinked=true;try{if(st.signal.aborted)st._localAc.abort();else st.signal.addEventListener('abort',function(){try{st._localAc.abort()}catch(e){}},{once:true})}catch(e){}}
+      _ibLtBarSet(_stepNo,cap,function(){try{st._localAc.abort()}catch(e){}});
+    }
+    var _sigKey=_trigR.map(function(r){return r.type+':'+(r.name||r.path||'')+':'+String(r.args||'').slice(0,120)}).join('|');
+    var _dupHint=(_sigKey&&_sigKey===st._lastSig)?' 注意：你刚重复了相同参数的调用，请换一种思路或直接基于已有结果作答。':'';
+    st._lastSig=_sigKey;
+    var _stepHint=cap>=5?('（长任务第 '+_stepNo+'/'+cap+' 步；若任务尚未完成请继续调用工具推进，全部完成后直接向用户汇报结果）'):'';
+    st.h=st.h.concat([{role:'assistant',content:st.stepTxt},{role:'user',content:'［系统：以下为你刚才调用的工具/数据结果'+_stepHint+'，请据此继续当前任务；仍可继续调用，但不要重复相同参数的调用。'+_dupHint+'］'}]);
     var _gq9T=null;const _fed9=await feedToolResults(st.h,st.cfg,[st.rootAm,st.lastAm]);/* fix-m①：取回执 */
     try{if(_gwFeedQ.length){const _gq9=_gwFeedQ.filter(x=>x.fid===st.cfg.id);_gwFeedQ=_gwFeedQ.filter(x=>x.fid!==st.cfg.id);_gq9T=_gq9;/* fix-m① */if(_gq9.length){for(let j9=st.h.length-1;j9>=0;j9--){if(st.h[j9].role==='user'){st.h[j9].content+='\n\n【调取结果】\n'+_gq9.map(x=>x.text).join('\n');break}}}}}catch(e){}/* v124-p：#1 出队注入续答轮（user 位）；已出队条目不会再走下一条消息的 tails 径，无重复 */
-    let t2='',u2=null,s2=null;try{const r2=await callAIC(st.cfg,st.h,st.sys,()=>{},st.signal||null,st.pa);t2=_ibFakeResultCutM((r2&&r2.t)||'');u2=(r2&&r2.u)||null;s2=(r2&&r2.srch)||null}catch(e){if(e&&e.name==='AbortError'){try{toast('已停止')}catch(e9){}}try{if(_fed9)_fed9.restore()}catch(e9){}try{if(_gq9T&&_gq9T.length)_gwFeedQ=_gq9T.concat(_gwFeedQ)}catch(e9){}break}
+    let t2='',u2=null,s2=null;try{const r2=await callAIC(st.cfg,st.h,st.sys,()=>{},(st._localAc?st._localAc.signal:st.signal)||null,st.pa);t2=_ibFakeResultCutM((r2&&r2.t)||'');u2=(r2&&r2.u)||null;s2=(r2&&r2.srch)||null}catch(e){if(e&&e.name==='AbortError'){try{toast('已停止')}catch(e9){}}try{if(_fed9)_fed9.restore()}catch(e9){}try{if(_gq9T&&_gq9T.length)_gwFeedQ=_gq9T.concat(_gwFeedQ)}catch(e9){}break}
     if(!t2.trim()){try{if(_fed9)_fed9.restore()}catch(e9){}try{if(_gq9T&&_gq9T.length)_gwFeedQ=_gq9T.concat(_gwFeedQ)}catch(e9){}break}
     if(_fed9){try{_fed9.commit().catch(function(){})}catch(e9){}}try{_ibEphStripM(st.h)}catch(e9){}/* 上一轮挂的工具图下一轮不再重发 *//* fix-m①：本轮续答送达且有效，结果落“已回传”标 */
     if(st.wsMode){
@@ -13809,6 +13841,7 @@ async function _runToolLoopStateM(st){
     st.stepTxt=t2;if(!onlyHelp)st.used++;st.guard++;
   }
   st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);
+  }finally{_ibLtBarSet(0,0,null)}
 }
 function _ibLoopSentM(h,ctx){
   try{var k=-1;for(var i=h.length-1;i>=0;i--){if(h[i]&&h[i].role==='user'){k=i;break}}if(k<0||!h[k].id||h[k]._eph)return h;
@@ -13819,9 +13852,12 @@ function _ibLoopSentM(h,ctx){
     h[k]=Object.assign({},h[k],{content:s});return h}catch(e){return h}}
 async function _mToolLoop(cfg,pa,sys,hist,lastTxt,lastAm,ctx){/* ICode Skill：HELP 免费；工作区连续步骤合并在同一 AI 气泡 */
   await loadOUT();
-  const toolCap=Math.max(0,Math.min(5,parseInt(_out.toolRounds!=null?_out.toolRounds:2)||0));
+  const _ltOn=(_out.longTask!==false);
+  const _rawToolCap=Math.max(0,Math.min(30,parseInt(_out.toolRounds!=null?_out.toolRounds:2)||0));
+  const toolCap=(_ltOn&&_rawToolCap>0)?Math.max(_rawToolCap,15):_rawToolCap;
   const wsMode=!!(((lastAm&&lastAm.wsResults)||[]).some(r=>r&&WORKSPACE_EXEC_M[r.type]));
-  const wsCap=Math.max(0,Math.min(6,parseInt(_out.wsRounds!=null?_out.wsRounds:3)||0));
+  const _rawWsCap=Math.max(0,Math.min(30,parseInt(_out.wsRounds!=null?_out.wsRounds:3)||0));
+  const wsCap=(_ltOn&&_rawWsCap>0)?Math.max(_rawWsCap,15):_rawWsCap;
   const st={cfg:cfg,pa:pa,sys:sys,h:_ibLoopSentM(hist.slice(),ctx),stepTxt:lastTxt,lastAm:lastAm,rootAm:lastAm,ctx:ctx,toolCap:toolCap,wsCap:wsCap,wsMode:wsMode,used:0,guard:0,waitingConfirm:false,signal:(ctx&&ctx.signal)||null};/* v132-p：+signal */
   _wsLoopStateM.set(lastAm.id,st);
   await _runToolLoopStateM(st);
@@ -15918,9 +15954,10 @@ try{var _omt2=$('out-maxtok');if(_omt2){_omt2.addEventListener('change',async fu
 
 function _outTrigPaint(){try{var box=$('out-trig');if(!box)return;var t=(_out&&_out.toolTrig)||{};box.querySelectorAll('.btn[data-k]').forEach(function(b){b.classList.toggle('on',t[b.getAttribute('data-k')]!==false)})}catch(e){}}
 try{var _otg=$('out-trig');if(_otg){loadOUT().then(_outTrigPaint);_otg.addEventListener('click',async function(ev){var b=ev.target.closest('.btn[data-k]');if(!b)return;await loadOUT();var k=b.getAttribute('data-k');var t=Object.assign({},_out.toolTrig||{});t[k]=(t[k]===false);_out.toolTrig=t;_outTrigPaint();try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}toast(t[k]===false?'已关闭该类的续答：结果随下一条消息回传':'已恢复该类的续答')})}}catch(e){}
-try{var _ot=$('out-tools');if(_ot){loadOUT().then(function(){_ot.value=String(_out.toolRounds!=null?_out.toolRounds:2)});_ot.addEventListener('change',async e=>{await loadOUT();_out.toolRounds=Math.max(0,Math.min(5,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v84-m r1：工具连续调用轮数（任务 1） */
+try{var _ot=$('out-tools');if(_ot){loadOUT().then(function(){_ot.value=String(_out.toolRounds!=null?_out.toolRounds:2)});_ot.addEventListener('change',async e=>{await loadOUT();_out.toolRounds=Math.max(0,Math.min(30,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v84-m r1：工具连续调用轮数（放宽至 30） */
+try{var _olt=$('out-longtask');if(_olt){loadOUT().then(function(){sw2(_olt,_out.longTask!==false)});_olt.addEventListener('click',async function(){await loadOUT();_out.longTask=(_out.longTask===false);sw2(_olt,_out.longTask!==false);try{await dbPut('apiSettings',_out);toast(_out.longTask!==false?'已开启长任务模式（自动多步执行）':'已关闭长任务模式')}catch(e){toast('保存失败')}})}}catch(e){}
 try{var _obc=$('out-btcap');if(_obc){loadOUT().then(function(){_obc.value=String(_out.btCap!=null?_out.btCap:4)});_obc.addEventListener('change',async e=>{await loadOUT();_out.btCap=Math.max(0,Math.min(10,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v135-p：#5 蓝牙每回复上限 */
-try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3)});_iwr.addEventListener('change',async function(){await loadOUT();_out.wsRounds=Math.max(0,Math.min(6,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数，HELP 不计 */
+try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3)});_iwr.addEventListener('change',async function(){await loadOUT();_out.wsRounds=Math.max(0,Math.min(30,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数（放宽至 30），HELP 不计 */
 (async function(){try{await loadMP();var _pw=_mp.pwa||{};
   [['pwa-name','name'],['pwa-short','short']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||'';el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value.trim().slice(0,24);await saveMP();_pwaApply()})}});
   [['pwa-c1','c1','#eef3fb'],['pwa-c2','c2','#0d1524']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||pp[2];el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value;await saveMP();_pwaApply()})}});
@@ -19455,6 +19492,8 @@ async function execWsOpM(cfg,op){
     return{ok:true,label:'检索工作区',detail:lb,path:(op.path||''),response:'检索「'+q+'」：'+lb+'（扫描 '+scanned+' 个文件'+(pf?'，路径过滤「'+op.path+'」':'')+'）'+(hits.length?'\n'+hits.join('\n')+'\n（读命中处附近：<ws_ctx path="路径" line="行号"/>；按行读一段：<ws_ctx path="路径" from="起始行" to="结束行"/>）':'')};
   }
   if(op.type==='traces'){if(!window._ibTrc||!_ibTrc.exec)return{ok:false,reason:'Map 没装好'};return await _ibTrc.exec(cfg,op)}
+  if(op.type==='schedule'){if(!window._ibSched)return{ok:false,reason:'自主定时引擎未就绪'};return window._ibSched.addFromOp(cfg,op)}
+  if(op.type==='cancel_schedule'){if(!window._ibSched)return{ok:false,reason:'自主定时引擎未就绪'};return window._ibSched.cancelFromOp(cfg,op)}
   if(op.type==='trip'||op.type==='trip_note'){if(!window.IBMap||!IBMap.tripExec)return{ok:false,reason:'Map 没装好'};return await IBMap.tripExec(cfg,op)}/* v327-p：Map 的出发、游记与行迹 */
   if(op.type==='blog_write')return await _ibBlogWriteExecM(cfg,op);/* v187-p */
   if(op.type==='blog_edit')return await _ibBlogEditExecM(cfg,op);/* v265-p */
@@ -21512,6 +21551,200 @@ setInterval(async function(){
     await _hbFireFor(cfg,{inConv:inConv,sinceMin:Math.round((now-lastTs)/60000)});
   }catch(e){}
 },60000);/* v72-m 模块二：60s 心跳巡检 → v115-m 全应用触发改造 */
+
+/* ═══ AI 自主接力定时唤醒引擎 (_ibSched) ═══ */
+(function(){
+  const STORE_KEY='ib_ai_schedules_v1';
+  const ON_KEY='ib_ai_sched_on_v1';
+  let _busy=false;
+
+  function enabled(){
+    try{const v=localStorage.getItem(ON_KEY);return v==null?true:(v==='1')}catch(e){return true}
+  }
+  function setEnabled(v){
+    try{localStorage.setItem(ON_KEY,v?'1':'0')}catch(e){}
+    renderUI();
+  }
+  function loadAll(){
+    try{const a=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}
+  }
+  function saveAll(arr){
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(arr.slice(0,50)))}catch(e){}
+    renderUI();
+  }
+  function fmtTime(ts){
+    const d=new Date(ts);
+    const pad=n=>String(n).padStart(2,'0');
+    const now=new Date();
+    const sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+    return (sameDay?'':((d.getMonth()+1)+'/'+d.getDate()+' '))+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function parseDue(after,at){
+    const now=Date.now();
+    if(after){
+      const s=String(after).trim().toLowerCase();
+      let ms=0;
+      const m1=s.match(/^(\d+(?:\.\d+)?)\s*(s|sec|秒)$/);
+      const m2=s.match(/^(\d+(?:\.\d+)?)\s*(m|min|分|分钟)?$/);
+      const m3=s.match(/^(\d+(?:\.\d+)?)\s*(h|hr|hour|小时|时)$/);
+      const m4=s.match(/^(\d+(?:\.\d+)?)\s*(d|day|天)$/);
+      if(m1)ms=parseFloat(m1[1])*1000;
+      else if(m3)ms=parseFloat(m3[1])*3600000;
+      else if(m4)ms=parseFloat(m4[1])*86400000;
+      else if(m2)ms=parseFloat(m2[1])*60000;
+      if(ms>0)return now+Math.max(15000,Math.min(ms,7*86400000));
+    }
+    if(at){
+      const s=String(at).trim();
+      let hm=s.match(/^(\d{1,2}):(\d{2})$/);
+      if(hm){
+        const d=new Date();d.setHours(parseInt(hm[1],10),parseInt(hm[2],10),0,0);
+        if(d.getTime()<=now+10000)d.setDate(d.getDate()+1);
+        return d.getTime();
+      }
+      const parsed=Date.parse(s.replace(/-/g,'/'));
+      if(!isNaN(parsed)&&parsed>now+5000)return Math.min(parsed,now+7*86400000);
+    }
+    return 0;
+  }
+  function addFromOp(cfg,op){
+    if(!cfg||!cfg.id)return{ok:false,reason:'未识别当前对话角色'};
+    if(!enabled())return{ok:false,reason:'自主定时唤醒已在设置中关闭'};
+    const due=parseDue(op.after,op.at);
+    if(!due)return{ok:false,reason:'缺少有效时间参数（请提供 after="30m" 或 at="22:30"）'};
+    const note=String(op.note||'到点自主醒来查看一下').trim().slice(0,300);
+    const id=String(op.schedId||('sc_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6))).slice(0,40);
+    let list=loadAll().filter(x=>!(x.friendId===cfg.id&&x.id===id));
+    list.push({id:id,friendId:cfg.id,dueAt:due,createdAt:Date.now(),note:note,urgent:!!op.urgent});
+    list.sort((a,b)=>a.dueAt-b.dueAt);
+    saveAll(list);
+    const when=fmtTime(due);
+    return{ok:true,label:'已设自主定时 · '+when,detail:note,response:'已成功设定自主定时唤醒（id='+id+'，触发时间 '+when+'，备注：'+note+'）。到点会自动唤醒你。'};
+  }
+  function cancelFromOp(cfg,op){
+    if(!cfg||!cfg.id)return{ok:false,reason:'未识别当前对话角色'};
+    let list=loadAll();
+    const before=list.length;
+    if(op.all){list=list.filter(x=>x.friendId!==cfg.id)}
+    else if(op.schedId){list=list.filter(x=>!(x.friendId===cfg.id&&x.id===op.schedId))}
+    else{
+      const idx=list.findIndex(x=>x.friendId===cfg.id);
+      if(idx>=0)list.splice(idx,1);
+    }
+    saveAll(list);
+    const removed=before-list.length;
+    return{ok:true,label:'已取消自主定时',detail:'移除 '+removed+' 条',response:'已取消 '+removed+' 条自主定时。'};
+  }
+  function instrFor(fid){
+    const mine=loadAll().filter(x=>x.friendId===fid).sort((a,b)=>a.dueAt-b.dueAt);
+    const pendingTxt=mine.length?('\n你当前已设定的待触发定时：\n'+mine.map(x=>'- ['+x.id+'] '+fmtTime(x.dueAt)+'：'+x.note).join('\n')):'\n当前没有待触发的自主定时。';
+    return '\n\n【自主定时唤醒（接力定时）】你可以自己决定什么时候醒来找对方或继续手头的事，无需依赖固定间隔推送。\n- 设定定时：在回复中单独一行输出 <ws_schedule after="30m" note="醒来要做的事或提醒内容"/>（after 支持 30s / 15m / 2h 等相对时间；也可用 at="22:30" 指定具体时刻；可选 id="名称" 覆盖同名定时，urgent="true" 可在勿扰时段也触发）。\n- 取消定时：<ws_cancel_schedule id="名称"/> 或 <ws_cancel_schedule all="true"/>。\n- 醒来时你会自动看到你留给自己的 note，且同样可以调用外部工具/MCP/记忆并在结尾顺手接力设定下一次定时。'+pendingTxt;
+  }
+  async function fireItem(item){
+    if(!item||!item.friendId)return;
+    if(_busy)return;
+    _busy=true;
+    try{
+      if(!_cfgs.length){try{await loadCfgs()}catch(e){}}
+      const cfg=_cfgs.find(c=>c.id===item.friendId);
+      if(!cfg||!cfg.apiKey)return;
+      const nowStr=new Date().toLocaleString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit'});
+      const sys=(typeof buildSys==='function')?(await buildSys(cfg,false,'')):((cfg.systemPrompt||'').trim());
+      const _seal=(cfg.sealTimestamp||0);
+      let rawHist=[];
+      try{rawHist=(await dbGetByIndex('chatMessages','byFriend',cfg.id)).filter(m=>!m.threadId&&(m.timestamp||0)>_seal).sort((a,b)=>(a.timestamp||0)-(b.timestamp||0)).slice(-16)}catch(e){}
+      const hist=rawHist.map(m=>({role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,1200)})).filter(m=>m.content);
+      const wakePrompt='［系统·自主定时唤醒］当前时间：'+nowStr+'。你此前给自己设定的定时已到点（id='+item.id+'）。你留给自己的唤醒备忘是：「'+item.note+'」。请直接按备忘自然行动：可以给对方发消息，也可以直接调用工具/MCP/工作区推进任务；如果需要后续再跟进，可以在结尾顺手用 <ws_schedule .../> 接力设下一次唤醒。';
+      hist.push({role:'user',content:wakePrompt});
+      const ac=new AbortController();
+      const pa=(typeof mpAi==='function')?mpAi(cfg):undefined;
+      const r=await callAIC(cfg,hist,sys,function(){},ac.signal,pa);
+      const t=String((r&&r.t)||'').trim();
+      if(!t)return;
+      const inConv=!!(_activeCfg&&_activeCfg.id===cfg.id&&(typeof _activeThread==='undefined'||!_activeThread));
+      const ctx={myThread:null,myMsgs:inConv?_msgs:[],sameConv:function(){return !!(_activeCfg&&_activeCfg.id===cfg.id&&(typeof _activeThread==='undefined'||!_activeThread))},signal:ac.signal};
+      const am={id:'msg_'+Date.now()+'_sc',role:'assistant',content:t,friendId:cfg.id,senderName:cfgName(cfg),timestamp:Date.now(),proactive:true};
+      if(r&&r.u)am.usage=r.u;
+      await dbPut('chatMessages',am);
+      if(ctx.sameConv()){
+        _msgs.push(am);
+        const bx=convEl('cv-msgs');
+        if(bx){bx.appendChild(buildMsgEl(am,_msgs[_msgs.length-2]||null));bx.scrollTop=bx.scrollHeight}
+      }
+      try{await Promise.resolve(procMemOps(cfg,am))}catch(e){}
+      try{await Promise.resolve(procIbOps(cfg,am))}catch(e){}
+      try{const p=procToolOps(cfg,am);_toolPW.set(am,p);await p}catch(e){}
+      try{await _mToolLoop(cfg,pa,sys,hist,t,am,ctx)}catch(e){}
+      try{_friendsBump()}catch(e){}
+      toast(cfgName(cfg)+' 自主定时醒来了');
+      try{_ibNotify('msg',cfgName(cfg),t.replace(/<ws_[^>]*>/g,'').trim().slice(0,100)||'定时任务已执行','conv:'+cfg.id)}catch(e){}
+    }catch(e){console.warn('[IB] _ibSched fire error:',e)}
+    finally{_busy=false}
+  }
+  async function tick(){
+    try{
+      if(!enabled()||_busy)return;
+      if(typeof _sending!=='undefined'&&_sending)return;
+      const list=loadAll();
+      if(!list.length)return;
+      const now=Date.now();
+      const dnd=(typeof _dndActive==='function'&&_dndActive());
+      const dueIdx=list.findIndex(x=>x.dueAt<=now&&(!dnd||x.urgent));
+      if(dueIdx<0)return;
+      const item=list.splice(dueIdx,1)[0];
+      saveAll(list);
+      await fireItem(item);
+    }catch(e){}
+  }
+  function renderUI(){
+    try{
+      const sw=$('pres-ai-sched');
+      if(sw)sw2(sw,enabled());
+      const box=$('pres-ai-sched-list');
+      if(!box)return;
+      const list=loadAll();
+      if(!list.length){
+        box.innerHTML='<span style="opacity:.65">暂无待触发的自主定时（聊天时 TA 可自行设定）</span>';
+        return;
+      }
+      box.innerHTML=list.map(x=>{
+        const c=(typeof _cfgs!=='undefined'?_cfgs:[]).find(k=>k.id===x.friendId);
+        const nm=c?cfgName(c):x.friendId;
+        const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:4px;border-radius:8px;background:rgba(128,128,128,.08)">'
+          +'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b> · '+esc(fmtTime(x.dueAt))+'<div style="opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.note)+'</div></div>'
+          +'<div style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn" style="padding:3px 8px;font-size:11px" data-sc-run="'+esc(x.id)+'">立刻</button><button type="button" class="btn" style="padding:3px 8px;font-size:11px" data-sc-del="'+esc(x.id)+'">取消</button></div></div>';
+      }).join('');
+      box.querySelectorAll('[data-sc-del]').forEach(b=>b.onclick=function(){
+        const id=b.getAttribute('data-sc-del');
+        saveAll(loadAll().filter(x=>x.id!==id));
+        toast('已取消该定时');
+      });
+      box.querySelectorAll('[data-sc-run]').forEach(b=>b.onclick=function(){
+        const id=b.getAttribute('data-sc-run');
+        const list2=loadAll();
+        const ix=list2.findIndex(x=>x.id===id);
+        if(ix>=0){const it=list2.splice(ix,1)[0];saveAll(list2);fireItem(it)}
+      });
+    }catch(e){}
+  }
+  window._ibSched={enabled,setEnabled,loadAll,saveAll,addFromOp,cancelFromOp,instrFor,tick,renderUI,fireItem};
+  try{
+    if(typeof WS_ICON==='object'&&WS_ICON){
+      WS_ICON.schedule='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.2M6 1.8h4"/></svg>';
+      WS_ICON.cancel_schedule='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="5.5"/><path d="M6 6.5l4 4M10 6.5l-4 4"/></svg>';
+    }
+  }catch(e){}
+  setTimeout(function(){
+    try{
+      const sw=$('pres-ai-sched');
+      if(sw){sw2(sw,enabled());sw.addEventListener('click',function(){const nx=!enabled();setEnabled(nx);toast(nx?'已开启 AI 自主接力定时':'已关闭 AI 自主接力定时')})}
+      renderUI();
+    }catch(e){}
+  },300);
+  setInterval(tick,15000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(tick,800)});
+})();
 
 /* ═══ v55-m t10/t13：聊天记录管理（全部/按对话/按日）与 Token 仪表盘 ═══ */
 function dbClear(st){if(st==='memories')_memAllC=null;return new Promise((res,rej)=>{const tx=db.transaction(st,'readwrite');tx.objectStore(st).clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
@@ -37011,7 +37244,7 @@ async function write(path,v){var m=mp();
   if(path.indexOf('ui.gz.')===0){if(!m)throw new Error('设置未加载');var zk=path.slice(6);m.ui=m.ui||{};var g=Object.assign({},(m.ui.gz&&typeof m.ui.gz==='object')?m.ui.gz:{});if(v)g[zk]=v;else delete g[zk];if(Object.keys(g).length)m.ui.gz=g;else delete m.ui.gz;await save();applyAll();try{if(typeof _uvGzDraw==='function')_uvGzDraw()}catch(e){}return}/* v265-p：分区玻璃换新对象再落库（主题方案槽存的是同一引用，就地改会连方案一起改），卡上色盘随之重画 */
   if(path.indexOf('api.')===0){var pa=path.slice(4),ix=pa.indexOf('.'),id=pa.slice(0,ix),f=pa.slice(ix+1);var c=cfgsLive().filter(function(x){return x.id===id})[0];if(!c)throw new Error('没有这个 API');if(f==='temperature'){v=Math.max(0,Math.min(2,Number(v)))}c[f]=v;await dbPut('apiConfigs',c);try{if(typeof renderFriends==='function')renderFriends()}catch(e){}try{if(typeof renderApiList==='function')renderApiList()}catch(e){}return}
   if(path.indexOf('call.')===0){var pc=path.slice(5),ic=pc.indexOf('.'),cid=pc.slice(0,ic),cf=pc.slice(ic+1);if(cf==='vbLang'&&['','en','ja','ko'].indexOf(String(v))<0)throw new Error('语音条语言只能是空 / en / ja / ko');await loadCALL();var pp=_ibcsP(cid);pp[cf]=(cf==='vbLang')?String(v||''):(v?1:0);await saveCALL();return}
-  if(path.indexOf('out.')===0){var ko=path.slice(4);if(typeof loadOUT!=='function')throw new Error('这项在本机不可用');await loadOUT();if(ko==='maxContinues')_out.maxContinues=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='maxTokens')_out.maxTokens=Math.max(0,parseInt(v,10)||0);else if(ko==='toolRounds')_out.toolRounds=Math.max(0,Math.min(5,parseInt(v,10)||0));else if(ko==='btCap')_out.btCap=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='wsRounds')_out.wsRounds=Math.max(0,Math.min(10,parseInt(v,10)||0));else throw new Error('设置表里没有 '+path);await dbPut('apiSettings',_out);return}
+  if(path.indexOf('out.')===0){var ko=path.slice(4);if(typeof loadOUT!=='function')throw new Error('这项在本机不可用');await loadOUT();if(ko==='maxContinues')_out.maxContinues=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='maxTokens')_out.maxTokens=Math.max(0,parseInt(v,10)||0);else if(ko==='toolRounds')_out.toolRounds=Math.max(0,Math.min(30,parseInt(v,10)||0));else if(ko==='btCap')_out.btCap=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='wsRounds')_out.wsRounds=Math.max(0,Math.min(30,parseInt(v,10)||0));else throw new Error('设置表里没有 '+path);await dbPut('apiSettings',_out);return}
   if(path.indexOf('local.')===0){var k=path.slice(6);try{localStorage.setItem(k,typeof v==='boolean'?(v?'1':'0'):String(v))}catch(e){}if(k==='ib_reduce'){if(m){m.ui=m.ui||{};m.ui.reduce=!!v}document.body.classList.toggle('ib-reduce',!!v)}}
   else{if(!m)throw new Error('设置未加载');var ps=path.split('.'),o=m;for(var i=0;i<ps.length-1;i++){o[ps[i]]=o[ps[i]]||{};o=o[ps[i]]}o[ps[ps.length-1]]=v;if(path==='ui.reduce'){try{localStorage.setItem('ib_reduce',v?'1':'0')}catch(e){}document.body.classList.toggle('ib-reduce',!!v)}}
   await save();applyAll()}
