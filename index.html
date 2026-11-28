@@ -5851,6 +5851,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">长任务模式（自动多步执行）</div><div class="tog-s">开启后，工具连续调用自动保底 15 步（或按上方所选更高步数），对话中显示实时步数进度条并支持随时点「停止」中止。</div></div><div class="sw2" id="out-longtask"></div></div>
         <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">提示词瘦身 · 工具按需加载</div><div class="tog-s">省 token 防人设稀释：日历、Blog、自带回忆录、选项卡、来电、播放器、生图等几千字说明书平时折叠，只留一行索引；TA 真要用时自动按需翻阅（不占工具轮数）。MCP 与自主定时仍常驻。</div></div><div class="sw2" id="out-slim"></div></div>
         <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">不硬灌 Beyond 动态流（防串戏）</div><div class="tog-s">开启后不再每轮在消息前硬塞最近 10 条含其他角色的动态流，避免把别的角色的语气和剧情带进当前对话。</div></div><div class="sw2" id="out-beyond-quiet"></div></div>
+        <div class="tog" style="margin:10px 0 6px"><div class="tog-m"><div class="tog-t">Link 记忆系统（端掉并替代 IB 旧记忆）</div><div class="tog-s">开启后自动屏蔽 IB 原版杂乱的回忆录与冷读注入，改用按角色彻底隔离的 Link 记忆手册（私人日记 + 原子认知图谱 + 动态状态 + 主题报告）。可在角色配置页一键无损导入旧记忆。</div></div><div class="sw2" id="lm-on"></div></div>
+        <div class="f-row" style="margin-top:6px"><div class="f-group"><label>自动后台整理</label><div class="sel"><select id="lm-every"><option value="0">仅手动整理</option><option value="12">每 12 条对话</option><option value="20">每 20 条对话（默认）</option><option value="30">每 30 条对话</option></select></div></div><div class="f-group"><label>总结模型</label><div class="sel"><select id="lm-model"><option value="">复用当前角色模型</option></select></div></div></div>
         <div class="f-group" style="margin:10px 0 6px"><label>蓝牙每回复调用上限 <span class="lb-note">（默认 4；0 = 不限）</span></label>
           <div class="sel"><select id="out-btcap"><option value="0">0（不限）</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="10">10</option></select></div></div><!-- v136-p：①两枚上限设置并排绑定（纯挪位，id 与存储键不变） -->
         <p class="hint">连续调用轮数：取数类指令（外部工具 / MCP / 记忆检索 / 定位 天气 手机状态 / 蓝牙读取 / 查看动态等）的结果立即回传，TA 在同一条回复后接着作答、并可再次调用，最多此轮数；动作类指令（写记忆 / 留便笺 / 写日历 / 蓝牙写入 / 发动态 / 播放器等）不触发续答，成败随你的下一条消息回传；设为 0 时取数类同样随下一条消息回传。蓝牙上限：同一条回复内 bt_read＋bt_write 的合计次数，超出的不执行并告知 TA；bt_status 查询不计数；开启「调用确认」后你点「执行」的调用不受限。写入 Blog 与生图执行完也会续答一次（不算动作类、也不在下方六枚按钮之列），只受轮数约束。<!-- v136-p：①文案精简合并（v84-m r1 / 手机端 / v135-p：#5 原两段说明并轨） --></p>
@@ -6552,6 +6554,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <div class="sc-t">Model — 模型行为</div><!-- v66-m t13：补齐分组标题，与其余卡片体例一致 -->
       <div class="f-group"><label>System Prompt <span class="lb-note">（选填）</span></label><textarea id="aset-sys" rows="5"></textarea></div>
       <div class="f-group"><label>核心硬规矩 <span class="lb-note">（高权重置底 · 紧贴对话前生效，防稀释）</span></label><textarea id="aset-core-rules" rows="3" placeholder="放最不能忘的 3-5 条铁律，例如：遇事不滑跪先查工具、不复述用户台词…"></textarea></div>
+      <div class="f-group"><label>专属 MCP 接口隔离 <span class="lb-note">（勾选＝该角色仅可见已勾 MCP；全不勾＝默认全部可用）</span></label><div id="aset-mcp-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>
+      <div class="f-group"><button type="button" class="btn" id="aset-open-linkmem" style="width:100%;justify-content:center;padding:10px 12px">打开 Link 记忆手册（日记 / 认知 / 一键导入旧记忆）</button></div>
       <div class="f-group" style="margin-bottom:0"><label>Temperature（创意度） <span class="lb-note" id="aset-temp-val">1.0</span></label>
         <input type="range" class="ib-range" id="aset-temp" min="0" max="2" step="0.1" value="1">
         <div style="display:flex;justify-content:space-between;font-size:0.64rem;color:var(--tx3);margin-top:2px"><span>精准</span><span>创意</span></div>
@@ -13263,17 +13267,18 @@ async function genReply(cfg,internalCtx){
     const parts=[(cfg.systemPrompt||'').trim(),_ibSiteNoteM(a),((cfg.systemPrompt||'').trim()?'':_IB_NOPERSONA_NOTE),buildUserCtx(a,cfg)];/* v189-p：没有人设的配置先说明下面是对方的资料 */
     _ctxT.add('dm.sys.persona',parts[0]);_ctxT.add('dm.sys.sitenote',parts[1]);_ctxT.add('dm.sys.nopersona',parts[2]);_ctxT.add('dm.sys.userctx',parts[3]);
     const _quietM=!!(myThread&&myThread.quiet);
-    const _memOn=myThread?!!myThread.memoryEnabled:(pa.memInject!==false);
+    const _lmActive=!!(window.IBLinkMem&&window.IBLinkMem.enabled()&&cfg&&!cfg._group);
+    const _memOn=_lmActive?false:(myThread?!!myThread.memoryEnabled:(pa.memInject!==false));
     try{_ibSetMemScope(_memOn,false,false)}catch(e){}/* 1对1：检索口径＝注入口径 */
     let _memTailM='',_postsTailM='',_amDyn9='';var _memHit9=null,_memCommit9=null;let _cold9=null;/* v317-p：记忆块挪到历史窗口取好之后组（见 hist 之后）；这三个要在下面 catch 的「已停止，保留已生成的部分」里用 */
     {const _blogModeM=_quietM?0:(parseInt(pa.postsLimit,10)||0);if(_blogModeM!==0){
       try{_postsTailM=await buildPostsBlock(_blogModeM)||''}catch(e){}
     }}
     let amBlock=null;
-    try{amBlock=await buildAmBlocks(cfg,myMsgs.length?(myMsgs[myMsgs.length-1].content||''):'')}catch(e){}
+    if(!_lmActive)try{amBlock=await buildAmBlocks(cfg,myMsgs.length?(myMsgs[myMsgs.length-1].content||''):'')}catch(e){}
     if(amBlock&&amBlock.sys)parts.push(amBlock.sys);/* 指令块进 system；档案本体挪到 system 末尾第二块（见下方人格收束处），always 条目改动时只重写那一块 */
     _ctxT.add('dm.sys.am_instr',(amBlock&&amBlock.sys)||'');var _ctxP0=parts.length;
-    if(!_quietM)try{parts.push(await buildToolsBlock())}catch(e){}
+    if(!_quietM)try{parts.push(await buildToolsBlock(cfg))}catch(e){}
     _ctxT.add('dm.sys.tools',parts.slice(_ctxP0).filter(Boolean).join('\n\n'));var _ctxP1=parts.length;/* v353-p：协议区从这里起，到块二之前 */
       if(!_quietM)try{await loadMP();const _pm=(_mp&&_mp.perms)||{};const _gwCaps=[];
         if(_pm.geo)_gwCaps.push('<ws_loc/> 调取用户当前定位');
@@ -13339,7 +13344,9 @@ async function genReply(cfg,internalCtx){
         _amDyn9=(window._ibMemSelM&&window._ibMemSelM.amBlock)||'';_memHit9=_memHitFromSelM(window._ibMemSelM);_memCommit9=(window._ibMemSelM&&window._ibMemSelM.commit)||null}catch(e){try{console.error('[IBMem] genReply am gate failed',e)}catch(x){}}
     }
     const _amCore9=_cold9?String(_cold9.am||''):((amBlock&&amBlock.stable)||'');const _chapTx9=_chapTextM(_chap9);/* v322-p：前情提要在块二、最后说明之前；没开或没有章时一字不加 */const _cr9=(cfg&&cfg.coreRules&&String(cfg.coreRules).trim())?('\n\n【核心硬规矩 · 最高优先级（务必优先遵守，不得被惯性覆盖）】\n'+String(cfg.coreRules).trim()):'';
-    parts.push(_SYS_SPLIT_M+(_amCore9?_amCore9+'\n\n':'')+((_cold9&&_cold9.text)?_cold9.text+'\n\n':'')+(_chapTx9?_chapTx9+'\n\n':'')+_IB_PERSONA_LOCK.replace(/^\n+/,'')+_cr9);
+    let _lmBlk9='';
+    if(_lmActive){try{const _lq9=myMsgs.length?String(myMsgs[myMsgs.length-1].content||''):'';_lmBlk9=await window.IBLinkMem.buildPromptBlock(cfg,_lq9)}catch(e){}}
+    parts.push(_SYS_SPLIT_M+(_lmBlk9?_lmBlk9+'\n\n':'')+(_amCore9?_amCore9+'\n\n':'')+((_cold9&&_cold9.text)?_cold9.text+'\n\n':'')+(_chapTx9?_chapTx9+'\n\n':'')+_IB_PERSONA_LOCK.replace(/^\n+/,'')+_cr9);
     {let _pe=parts.length;if(_pe>_ctxP1&&String(parts[_pe-1]||'').indexOf(_SYS_SPLIT_M)===0)_pe--;_ctxT.add('dm.sys.protocols',parts.slice(_ctxP1,_pe).filter(Boolean).join('\n\n'))}_ctxT.add('dm.sys2.amcore',_amCore9);_ctxT.add('dm.sys2.cold',(_cold9&&_cold9.text)||'');_ctxT.add('dm.sys2.chap',_chapTx9);_ctxT.add('dm.sys2.persona',_IB_PERSONA_LOCK.replace(/^\n+/,''));/* v353-p：协议区截到块二之前；块二四块与缓存断点对齐 */
     const sys=parts.filter(Boolean).join('\n\n');
     {const _k9=sys.indexOf(_SYS_SPLIT_M);_ctxT.seg(_k9<0?sys:sys.slice(0,_k9),_k9<0?'':sys.slice(_k9+1))}
@@ -13386,6 +13393,7 @@ async function genReply(cfg,internalCtx){
     if(_fedH){try{_fedH.commit().catch(function(){})}catch(e9){}_fedH=null}_gqTaken=null;_pgTaken=null;
     const _am0=await saveAi(cfg,accT,accK,aiEl,{myThread,myMsgs,sameConv,usage:_ru,truncated:_finTruncM(r.fin),memHit:_memHit9,srch:_srchLog,ctxSnap:_ctxSnap});try{const _mq9=window._ibImgMemM&&window._ibImgMemM.pics(cfg);if(_mq9&&_am0&&_am0.id){_am0.memPics=_mq9;await dbPut('chatMessages',_am0);try{redrawMsg(_am0)}catch(e){}}}catch(e){}/* v397-p：这一轮想起的照片记在这条回复上（只有指向） */try{if(_memCommit9)_memCommit9()}catch(e){}/* v317-p：回复落库成功，冷却与轮数此刻才落 */
     try{await _mToolLoop(cfg,pa,sys,hist,accT,_am0,{myThread,myMsgs,sameConv,signal:myAc.signal})}catch(e){}/* v84-m r1：工具/数据类指令在同一轮内多次调用（任务 1） */
+    try{if(window.IBLinkMem&&window.IBLinkMem.enabled()&&cfg&&!cfg._group&&!myThread)window.IBLinkMem.maybeAutoExtract(cfg)}catch(e){}
   }catch(err){
     try{if(_fedH){_fedH.restore();_fedH=null}}catch(e9){}try{if(_gqTaken&&_gqTaken.length){_gwFeedQ=_gqTaken.concat(_gwFeedQ);_gqTaken=null}}catch(e9){}try{if(_pgTaken&&!_presGap){_presGap=_pgTaken;_pgTaken=null}}catch(e9){}/* fix-m①：请求未送达→动态配图/调取结果/离开时长放回队首；文本结果因未标 fed 下次自动重传 */
     if(err&&err.name==='AbortError'){
@@ -14179,15 +14187,17 @@ if($('btm-save')){/* v137-p 任务2：说明书编辑 / 库 / 导入 */
   $('btic-back').addEventListener('click',async()=>{_bticProj=null;await bticDraw()});
   $('btlib-add').addEventListener('click',()=>{closeSheets();setTimeout(()=>btmOpen(null,null),90)});
 }
-async function buildToolsBlock(){
+async function buildToolsBlock(cfg){
   await loadIBT();await loadMP();
   const list=[];
   if(_ibt.enabled&&(_ibt.tools||[]).length){
     _ibt.tools.forEach(t=>{list.push('- '+t.name+(t.desc?'：'+t.desc:'')+(t.params?'（参数：'+t.params+'）':''))});
   }
+  const _allowMcp=(cfg&&Array.isArray(cfg.allowedMcps)&&cfg.allowedMcps.length)?cfg.allowedMcps:null;
   if(_mp.mcp.enabled){
     (_mp.mcp.servers||[]).forEach(sv=>{
       if(sv.enabled===false)return;
+      if(_allowMcp&&!_allowMcp.includes(sv.alias))return;
       (sv.tools||[]).forEach(t=>{
         if(t.enabled===false)return;
         
@@ -15708,6 +15718,24 @@ function openAset(c){
   $('aset-eye').textContent='显示';
   $('aset-sys').value=c?(c.systemPrompt||''):'';
   if($('aset-core-rules'))$('aset-core-rules').value=c?(c.coreRules||''):'';
+  try{
+    const _mb=$('aset-mcp-chips');
+    if(_mb){
+      const svs=((_mp&&_mp.mcp&&_mp.mcp.servers)||[]);
+      const sel=Array.isArray(c&&c.allowedMcps)?c.allowedMcps:[];
+      if(!svs.length){_mb.innerHTML='<span style="font-size:12px;opacity:.6">暂未配置 MCP 服务器</span>'}
+      else{
+        _mb.innerHTML=svs.map(sv=>{
+          const on=sel.includes(sv.alias);
+          const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+          return '<button type="button" class="btn'+(on?' on':'')+'" data-mcp-alias="'+esc(sv.alias)+'" style="padding:4px 10px;font-size:12px">'+esc(sv.name||sv.alias)+'</button>';
+        }).join('');
+        _mb.querySelectorAll('[data-mcp-alias]').forEach(b=>b.onclick=function(){b.classList.toggle('on')});
+      }
+    }
+    const _lmb=$('aset-open-linkmem');
+    if(_lmb)_lmb.onclick=function(){if(c&&window.IBLinkMem)window.IBLinkMem.openModal(c);else toast('请先保存该角色后再打开记忆手册')};
+  }catch(e){}
   const t=c&&c.temperature!=null?c.temperature:1.0;
   $('aset-temp').value=t;$('aset-temp-val').textContent=Number(t).toFixed(1);rangeFill($('aset-temp'));
   sw2($('aset-stream'),c?c.streaming!==false:true);
@@ -15760,7 +15788,8 @@ $('aset-save').addEventListener('click',async()=>{
     model:$('aset-model').value.trim(),
     apiKey:$('aset-key').value.trim(),
     systemPrompt:$('aset-sys').value,
-    coreRules:$('aset-core-rules')?$('aset-core-rules').value.trim():'', 
+    coreRules:$('aset-core-rules')?$('aset-core-rules').value.trim():'',
+    allowedMcps:(function(){try{const _mb=$('aset-mcp-chips');if(!_mb)return[];return Array.from(_mb.querySelectorAll('[data-mcp-alias].on')).map(b=>b.getAttribute('data-mcp-alias')).filter(Boolean)}catch(e){return[]}})(),
     temperature:(function(){var _tv=parseFloat($('aset-temp').value);return isNaN(_tv)?1.0:_tv})(),
     autoMem:$('aset-am').classList.contains('on'),
     amRecordOnly:$('aset-am-mute').classList.contains('on'),memDedupLib:$('aset-mdup').classList.contains('on'),memHint:$('aset-mhint').classList.contains('on'),memHintOff:!$('aset-mhint').classList.contains('on'),amDedup:$('aset-amdup').classList.contains('on'),memSeat:(function(){var v=parseInt($('aset-mseat').value,10);return (v===1||v===2)?v:3})(),memGaze:$('aset-mgaze').classList.contains('on'),memSearch:$('aset-msearch').classList.contains('on'),memJudge:$('aset-mjudge').classList.contains('on'),memInject:$('aset-meminj').classList.contains('on'),/* v319-p：记忆一组 */
@@ -21782,6 +21811,402 @@ setInterval(async function(){
   },300);
   setInterval(tick,15000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(tick,800)});
+})();
+
+/* ═══ Link 记忆系统移植版 (window.IBLinkMem) ═══
+   独立 IndexedDB (IB_LinkMem_v1)，零侵入原库，按 friendId 彻底隔离：
+   - diaries: 私人日记（第一人称 / 群聊上帝视角）
+   - assertions: 原子认知（fact/preference/promise/conflict/relationship/boundary/open-loop）
+   - themes: 主题报告（120-320 字压缩脉络）
+   - states: 动态状态槽（relationship/user-impression/mood/current-context/adaptive-personality）
+*/
+(function(){
+  const DB_NAME='IB_LinkMem_v1';
+  const DB_VER=1;
+  const CFG_KEY='ib_linkmem_cfg_v1';
+  const CUR_KEY='ib_linkmem_cursor_v1';
+  const KIND_LABEL={fact:'事实',preference:'偏好',promise:'承诺',conflict:'矛盾',relationship:'关系',boundary:'边界','open-loop':'待办',impression:'印象',growth:'成长'};
+  const SLOT_LABEL={relationship:'关系现状','user-impression':'对你的印象',mood:'当前情绪','current-context':'当下语境','adaptive-personality':'阶段性变化'};
+  let _db=null;
+  const _extracting=new Set();
+
+  function getCfg(){
+    try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'{}');return Object.assign({enabled:true,autoEvery:20,extractCfgId:''},c)}
+    catch(e){return{enabled:true,autoEvery:20,extractCfgId:''}}
+  }
+  function saveCfg(patch){
+    const c=Object.assign(getCfg(),patch||{});
+    try{localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch(e){}
+    return c;
+  }
+  function enabled(){return getCfg().enabled!==false}
+  function getCursor(fid){
+    try{const m=JSON.parse(localStorage.getItem(CUR_KEY)||'{}');return m[fid]||0}catch(e){return 0}
+  }
+  function setCursor(fid,ts){
+    try{const m=JSON.parse(localStorage.getItem(CUR_KEY)||'{}');m[fid]=ts;localStorage.setItem(CUR_KEY,JSON.stringify(m))}catch(e){}
+  }
+
+  function openDB(){
+    if(_db)return Promise.resolve(_db);
+    return new Promise((res,rej)=>{
+      const req=indexedDB.open(DB_NAME,DB_VER);
+      req.onupgradeneeded=e=>{
+        const d=e.target.result;
+        ['diaries','assertions','themes','states'].forEach(st=>{
+          if(!d.objectStoreNames.contains(st)){
+            const s=d.createObjectStore(st,{keyPath:'id'});
+            s.createIndex('byFriend','friendId',{unique:false});
+          }
+        });
+      };
+      req.onsuccess=()=>{_db=req.result;res(_db)};
+      req.onerror=()=>rej(req.error);
+    });
+  }
+  async function lmGetByFriend(store,fid){
+    const d=await openDB();
+    return new Promise((res,rej)=>{
+      const tx=d.transaction(store,'readonly');
+      const req=tx.objectStore(store).index('byFriend').getAll(fid);
+      req.onsuccess=()=>res(req.result||[]);
+      req.onerror=()=>rej(req.error);
+    });
+  }
+  async function lmPut(store,obj){
+    const d=await openDB();
+    return new Promise((res,rej)=>{
+      const tx=d.transaction(store,'readwrite');
+      tx.objectStore(store).put(obj);
+      tx.oncomplete=()=>res(obj);
+      tx.onerror=()=>rej(tx.error);
+    });
+  }
+  async function lmDel(store,id){
+    const d=await openDB();
+    return new Promise((res,rej)=>{
+      const tx=d.transaction(store,'readwrite');
+      tx.objectStore(store).delete(id);
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error);
+    });
+  }
+
+  function fmtDate(ts){
+    const d=new Date(ts||Date.now());
+    const p=n=>String(n).padStart(2,'0');
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function parseJsonLoose(text){
+    let s=String(text||'').trim();
+    const m=s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if(m)s=m[1].trim();
+    const i=s.indexOf('{'),j=s.lastIndexOf('}');
+    if(i>=0&&j>i)s=s.slice(i,j+1);
+    return JSON.parse(s);
+  }
+  function pickExtractCfg(cfg){
+    const eid=getCfg().extractCfgId;
+    if(eid&&typeof _cfgs!=='undefined'&&Array.isArray(_cfgs)){
+      const found=_cfgs.find(c=>c.id===eid&&c.apiKey);
+      if(found)return found;
+    }
+    return cfg;
+  }
+
+  async function extractFor(cfg,opts){
+    opts=opts||{};
+    if(!cfg||!cfg.id)throw new Error('缺少角色配置');
+    if(_extracting.has(cfg.id))return{skipped:true,reason:'正在整理中'};
+    _extracting.add(cfg.id);
+    try{
+      const ecfg=pickExtractCfg(cfg);
+      if(!ecfg||!ecfg.apiKey)throw new Error('未配置可用的总结模型 API');
+      const about=await loadAbout().catch(()=>({}));
+      const uname=(about&&about.name)||'用户';
+      const cname=cfgName(cfg);
+      const seal=cfg.sealTimestamp||0;
+      const since=opts.forceRecent?0:Math.max(seal,getCursor(cfg.id));
+      let msgs=(await dbGetByIndex('chatMessages','byFriend',cfg.id))
+        .filter(m=>!m.threadId&&(m.timestamp||0)>since&&(m.content||'').trim())
+        .sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));
+      if(opts.forceRecent)msgs=msgs.slice(-24);
+      else msgs=msgs.slice(-36);
+      if(msgs.length<2)return{skipped:true,reason:'待整理对话不足 2 条'};
+
+      const transcript=msgs.map(m=>'['+fmtDate(m.timestamp)+'] '+(m.role==='user'?uname:cname)+'：'+String(m.content||'').replace(/<ws_[\s\S]*?\/?>/g,'').trim().slice(0,500)).join('\n');
+      const ac=new AbortController();
+      const baseCfg=Object.assign({},ecfg,{temperature:0.1,streaming:false,thinkingEnabled:false,promptCache:false});
+
+      // Step 1: Diary (Link style)
+      const pDiary='请以「'+cname+'」的第一人称写一篇私人日记，记录下面这段真实发生的对话，只输出一个 JSON 对象：{"title":"简短标题(≤20字)","narrative":"120-280字第一人称日记","emotion":"情绪词","salience":0.7}\n要求：\n1. 只写对话中实际发生的事，禁止编造未发生的剧情或空档生活。\n2. 第一人称用“我”，对方统一称“'+uname+'”。\n3. 保留关键事件、重要约定、物品与情绪转折。\n\n【对话记录】\n'+transcript;
+      const r1=await callAI(baseCfg,[{role:'user',content:pDiary}],'你是严格遵守 JSON 格式的私人记忆整理器，只输出合法 JSON。',()=>{},ac.signal);
+      let dObj=null;
+      try{dObj=parseJsonLoose(r1&&r1.t)}catch(e){}
+      const now=Date.now();
+      let savedDiary=null;
+      if(dObj&&dObj.narrative){
+        savedDiary={id:'lmd_'+now.toString(36)+'_'+Math.random().toString(36).slice(2,5),friendId:cfg.id,title:String(dObj.title||'对话日记').slice(0,40),narrative:String(dObj.narrative).slice(0,800),emotion:String(dObj.emotion||'').slice(0,20),salience:Number(dObj.salience)||0.6,createdAt:msgs[msgs.length-1].timestamp||now,msgCount:msgs.length};
+        await lmPut('diaries',savedDiary);
+      }
+
+      // Step 2: Assertions & StateDeltas (Link style)
+      const pGraph='你是「'+cname+'」的主观记忆编码器，只输出合法 JSON：{"assertions":[{"kind":"fact|preference|promise|conflict|relationship|boundary|open-loop|impression|growth","text":"单条原子记忆(第一人称，称对方为'+uname+')","source":"told|observed|inferred","theme":"简短主题词","confidence":0.9}],"stateDeltas":[{"slot":"relationship|user-impression|mood|current-context|adaptive-personality","summary":"该状态槽最新一句话概括"}]}\n要求：\n1. 只依据证据，区分亲历/被告知/推测，不要把推测当事实。\n2. 不回避敏感或冲突内容，准确记录边界、约定与待办。\n3. assertions 最多 10 条，stateDeltas 最多 4 条，没有则输出空数组。\n\n【对话记录】\n'+transcript;
+      const r2=await callAI(Object.assign({},baseCfg,{temperature:0.05}),[{role:'user',content:pGraph}],'你是严格遵守 JSON 格式的知识图谱编码器，只输出合法 JSON。',()=>{},ac.signal);
+      let gObj=null;
+      try{gObj=parseJsonLoose(r2&&r2.t)}catch(e){}
+      let addedA=0,updS=0;
+      if(gObj){
+        const existingA=await lmGetByFriend('assertions',cfg.id);
+        const exTexts=new Set(existingA.map(x=>String(x.text||'').trim()));
+        for(const a of (Array.isArray(gObj.assertions)?gObj.assertions:[]).slice(0,10)){
+          const txt=String(a&&a.text||'').trim().slice(0,240);
+          if(!txt||exTexts.has(txt))continue;
+          exTexts.add(txt);
+          await lmPut('assertions',{
+            id:'lma_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),
+            friendId:cfg.id,
+            kind:KIND_LABEL[a.kind]?a.kind:'fact',
+            text:txt,
+            source:a.source||'observed',
+            status:'current',
+            theme:String(a.theme||'日常').slice(0,20),
+            confidence:Math.max(0.1,Math.min(1,Number(a.confidence)||0.8)),
+            createdAt:now,updatedAt:now
+          });
+          addedA++;
+        }
+        for(const sd of (Array.isArray(gObj.stateDeltas)?gObj.stateDeltas:[]).slice(0,5)){
+          if(!sd||!SLOT_LABEL[sd.slot]||!String(sd.summary||'').trim())continue;
+          await lmPut('states',{id:'lms_'+cfg.id+'_'+sd.slot,friendId:cfg.id,slot:sd.slot,summary:String(sd.summary).trim().slice(0,200),updatedAt:now});
+          updS++;
+        }
+      }
+      setCursor(cfg.id,msgs[msgs.length-1].timestamp||now);
+      return{ok:true,diary:!!savedDiary,assertions:addedA,states:updS};
+    }finally{_extracting.delete(cfg.id)}
+  }
+
+  async function maybeAutoExtract(cfg){
+    try{
+      const c=getCfg();
+      if(!c.enabled||!c.autoEvery||c.autoEvery<=0)return;
+      const since=Math.max(cfg.sealTimestamp||0,getCursor(cfg.id));
+      const msgs=(await dbGetByIndex('chatMessages','byFriend',cfg.id)).filter(m=>!m.threadId&&(m.timestamp||0)>since&&(m.content||'').trim());
+      if(msgs.length>=c.autoEvery){
+        extractFor(cfg).then(r=>{if(r&&r.ok)try{toast('Link 记忆已后台整理：+'+r.assertions+' 条认知')}catch(e){}}).catch(()=>{});
+      }
+    }catch(e){}
+  }
+
+  async function compressTheme(cfg,themeName){
+    const ecfg=pickExtractCfg(cfg);
+    if(!ecfg||!ecfg.apiKey)throw new Error('未配置可用模型');
+    const allA=(await lmGetByFriend('assertions',cfg.id)).filter(a=>a.status!=='obsolete'&&a.theme===themeName).sort((a,b)=>a.createdAt-b.createdAt).slice(-18);
+    if(!allA.length)throw new Error('该主题下暂无有效认知');
+    const cname=cfgName(cfg);
+    const ev=allA.map((a,i)=>(i+1)+'. ['+fmtDate(a.createdAt)+'] '+a.text+'（'+(KIND_LABEL[a.kind]||a.kind)+'）').join('\n');
+    const prompt='你是'+cname+'的长期记忆整理者。请把“'+themeName+'”主题下的原子记忆整合成一段 120-280 字的主题报告，按时间先后组织，保留关键事实、约定与转折，不编造。只输出 JSON：{"report":"..."}\n\n'+ev;
+    const ac=new AbortController();
+    const r=await callAI(Object.assign({},ecfg,{temperature:0.15,streaming:false,thinkingEnabled:false,promptCache:false}),[{role:'user',content:prompt}],'只输出合法 JSON。',()=>{},ac.signal);
+    const obj=parseJsonLoose(r&&r.t);
+    if(!obj||!obj.report)throw new Error('未返回 report');
+    await lmPut('themes',{id:'lmt_'+cfg.id+'_'+themeName,friendId:cfg.id,name:themeName,report:String(obj.report).slice(0,600),updatedAt:Date.now()});
+    return obj.report;
+  }
+
+  async function importFromIB(cfg){
+    if(!cfg||!cfg.id)return{diaries:0,assertions:0};
+    let dCount=0,aCount=0;
+    const exD=await lmGetByFriend('diaries',cfg.id);
+    const exDSrc=new Set(exD.map(x=>x.ibSrcId).filter(Boolean));
+    try{
+      const oldMems=(await dbGetAll('memories')).filter(m=>m&&m.friendId===cfg.id);
+      for(const m of oldMems){
+        if(exDSrc.has(m.id))continue;
+        const body=String(m.summary||m.content||m.text||'').trim();
+        if(!body)continue;
+        await lmPut('diaries',{
+          id:'lmd_imp_'+String(m.id),
+          ibSrcId:m.id,
+          friendId:cfg.id,
+          title:String(m.title||m.domain||'导入回忆').slice(0,40),
+          narrative:body.slice(0,800),
+          emotion:'',
+          salience:0.7,
+          createdAt:m.timestamp||m.createdAt||Date.now(),
+          msgCount:0
+        });
+        dCount++;
+      }
+    }catch(e){}
+    const exA=await lmGetByFriend('assertions',cfg.id);
+    const exATxt=new Set(exA.map(x=>String(x.text||'').trim()));
+    try{
+      const ams=(await dbGetAll('autoMemories')).filter(x=>x&&x.friendId===cfg.id);
+      for(const x of ams){
+        const txt=String(x.content||x.text||x.summary||'').trim().slice(0,240);
+        if(!txt||exATxt.has(txt))continue;
+        exATxt.add(txt);
+        await lmPut('assertions',{
+          id:'lma_imp_'+String(x.id||Math.random().toString(36).slice(2,8)),
+          friendId:cfg.id,
+          kind:'fact',
+          text:txt,
+          source:'canon',
+          status:'current',
+          theme:String(x.category||x.domain||'旧档案').slice(0,20),
+          confidence:0.95,
+          createdAt:x.timestamp||x.createdAt||Date.now(),
+          updatedAt:Date.now()
+        });
+        aCount++;
+      }
+    }catch(e){}
+    return{diaries:dCount,assertions:aCount};
+  }
+
+  async function buildPromptBlock(cfg,queryText){
+    if(!cfg||!cfg.id||!enabled())return'';
+    const [states,assertions,themes,diaries]=await Promise.all([
+      lmGetByFriend('states',cfg.id),
+      lmGetByFriend('assertions',cfg.id),
+      lmGetByFriend('themes',cfg.id),
+      lmGetByFriend('diaries',cfg.id)
+    ]);
+    const parts=[];
+    const q=String(queryText||'').toLowerCase();
+    const score=(txt)=>{
+      if(!q)return 0;
+      const t=String(txt||'').toLowerCase();
+      let s=0;
+      for(let i=0;i<q.length-1;i+=2){const bi=q.slice(i,i+2);if(bi.trim().length===2&&t.includes(bi))s++}
+      return s;
+    };
+    if(states.length){
+      parts.push('【当前状态】\n'+states.map(s=>'- '+(SLOT_LABEL[s.slot]||s.slot)+'：'+s.summary).join('\n'));
+    }
+    const activeA=assertions.filter(a=>a.status!=='obsolete');
+    if(activeA.length){
+      const prio={boundary:5,promise:4,'open-loop':4,preference:3,relationship:3,conflict:2,fact:2,impression:1,growth:1};
+      const picked=activeA.slice().sort((a,b)=>{
+        const sa=(prio[a.kind]||1)+score(a.text)*2;
+        const sb=(prio[b.kind]||1)+score(b.text)*2;
+        return sb-sa||(b.updatedAt-a.updatedAt);
+      }).slice(0,18);
+      parts.push('【长期认知与约定】\n'+picked.map(a=>'- ['+(KIND_LABEL[a.kind]||a.kind)+(a.theme?'·'+a.theme:'')+'] '+a.text).join('\n'));
+    }
+    if(themes.length){
+      const pickedT=themes.slice().sort((a,b)=>score(b.name+b.report)-score(a.name+a.report)||b.updatedAt-a.updatedAt).slice(0,3);
+      parts.push('【主题记忆报告】\n'+pickedT.map(t=>'■ '+t.name+'：'+t.report).join('\n'));
+    }
+    if(diaries.length){
+      const recentD=diaries.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,4);
+      parts.push('【近期私人日记】\n'+recentD.map(d=>'- ['+fmtDate(d.createdAt)+'] '+d.title+'：'+d.narrative).join('\n'));
+    }
+    if(!parts.length)return'';
+    return '【Link 记忆手册（仅限本角色独立记忆，区分事实与推测）】\n'+parts.join('\n\n');
+  }
+
+  async function openModal(cfg){
+    let ov=document.getElementById('ib-lm-modal');
+    if(!ov){
+      ov=document.createElement('div');ov.id='ib-lm-modal';
+      ov.style.cssText='position:fixed;inset:0;z-index:9995;background:rgba(10,14,22,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px';
+      document.body.appendChild(ov);
+    }
+    const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    let tab='assertions';
+    async function paint(){
+      const [states,assertions,themes,diaries]=await Promise.all([
+        lmGetByFriend('states',cfg.id),
+        lmGetByFriend('assertions',cfg.id),
+        lmGetByFriend('themes',cfg.id),
+        lmGetByFriend('diaries',cfg.id)
+      ]);
+      diaries.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      assertions.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+      let bodyHtml='';
+      if(tab==='states'){
+        bodyHtml=states.length?states.map(s=>'<div style="padding:8px 10px;margin-bottom:6px;border-radius:10px;background:rgba(128,128,128,.1)"><b>'+esc(SLOT_LABEL[s.slot]||s.slot)+'</b><div style="margin-top:3px;font-size:13px">'+esc(s.summary)+'</div></div>').join(''):'<div style="opacity:.6;padding:20px;text-align:center">暂无状态记录，点上方「立即整理」即可自动生成</div>';
+      }else if(tab==='assertions'){
+        bodyHtml='<div style="display:flex;gap:6px;margin-bottom:8px"><input id="lm-add-txt" placeholder="手动添加一条原子认知/边界/约定…" style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font-size:12px"><select id="lm-add-kind" style="padding:6px;border-radius:8px;font-size:12px">'+Object.entries(KIND_LABEL).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><button type="button" class="btn on" id="lm-add-btn" style="padding:6px 10px;font-size:12px">添加</button></div>'
+        +(assertions.length?assertions.map(a=>'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 10px;margin-bottom:6px;border-radius:10px;background:rgba(128,128,128,.1)"><div style="flex:1;min-width:0"><span style="font-size:11px;opacity:.75">['+esc(KIND_LABEL[a.kind]||a.kind)+' · '+esc(a.theme||'日常')+']</span><div style="font-size:13px;margin-top:2px">'+esc(a.text)+'</div></div><button type="button" class="btn" data-lm-dela="'+esc(a.id)+'" style="padding:3px 7px;font-size:11px">删</button></div>').join(''):'<div style="opacity:.6;padding:20px;text-align:center">暂无原子认知</div>');
+      }else if(tab==='diaries'){
+        bodyHtml=diaries.length?diaries.map(d=>'<div style="padding:9px 10px;margin-bottom:8px;border-radius:10px;background:rgba(128,128,128,.1)"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(d.title)+'</b><span style="font-size:11px;opacity:.65">'+esc(fmtDate(d.createdAt))+' <button type="button" class="btn" data-lm-deld="'+esc(d.id)+'" style="padding:2px 6px;font-size:10px;margin-left:4px">删</button></span></div><div style="font-size:12.5px;margin-top:4px;line-height:1.55;white-space:pre-wrap">'+esc(d.narrative)+'</div></div>').join(''):'<div style="opacity:.6;padding:20px;text-align:center">暂无私人日记</div>';
+      }else{
+        const themeNames=[...new Set(assertions.map(a=>a.theme).filter(Boolean))];
+        bodyHtml=(themeNames.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+themeNames.map(tn=>'<button type="button" class="btn" data-lm-comp="'+esc(tn)+'" style="padding:4px 9px;font-size:11px">压缩主题：'+esc(tn)+'</button>').join('')+'</div>':'')
+        +(themes.length?themes.map(t=>'<div style="padding:9px 10px;margin-bottom:8px;border-radius:10px;background:rgba(128,128,128,.1)"><b>■ '+esc(t.name)+'</b><div style="font-size:12.5px;margin-top:4px;line-height:1.55">'+esc(t.report)+'</div></div>').join(''):'<div style="opacity:.6;padding:20px;text-align:center">暂无主题报告（点上方主题按钮一键压缩）</div>');
+      }
+      ov.innerHTML='<div style="width:100%;max-width:520px;max-height:84vh;display:flex;flex-direction:column;border-radius:16px;background:var(--bg2,#161b26);color:var(--tx1,#eef2f9);border:1px solid rgba(255,255,255,.12);overflow:hidden">'
+        +'<div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(128,128,128,.18)"><b>'+esc(cfgName(cfg))+' · Link 记忆手册</b><button type="button" class="btn" id="lm-close" style="padding:4px 10px;font-size:12px">关闭</button></div>'
+        +'<div style="padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid rgba(128,128,128,.14)">'
+        +'<button type="button" class="btn on" id="lm-run-now" style="padding:5px 10px;font-size:12px">立即整理近期对话</button>'
+        +'<button type="button" class="btn" id="lm-imp-ib" style="padding:5px 10px;font-size:12px">从 IB 旧记忆导入</button>'
+        +'<button type="button" class="btn" id="lm-exp-json" style="padding:5px 10px;font-size:12px">导出备份</button>'
+        +'</div>'
+        +'<div style="padding:8px 14px;display:flex;gap:6px">'
+        +[['assertions','认知 ('+assertions.length+')'],['diaries','日记 ('+diaries.length+')'],['states','状态 ('+states.length+')'],['themes','主题 ('+themes.length+')']].map(([k,lb])=>'<button type="button" class="btn'+(tab===k?' on':'')+'" data-lm-tab="'+k+'" style="padding:4px 10px;font-size:12px">'+lb+'</button>').join('')
+        +'</div>'
+        +'<div style="flex:1;overflow:auto;padding:8px 14px 14px">'+bodyHtml+'</div></div>';
+      ov.style.display='flex';
+      ov.querySelector('#lm-close').onclick=()=>{ov.style.display='none'};
+      ov.querySelectorAll('[data-lm-tab]').forEach(b=>b.onclick=()=>{tab=b.getAttribute('data-lm-tab');paint()});
+      const addB=ov.querySelector('#lm-add-btn');
+      if(addB)addB.onclick=async()=>{
+        const tx=(ov.querySelector('#lm-add-txt').value||'').trim();
+        const kd=ov.querySelector('#lm-add-kind').value||'fact';
+        if(!tx)return;
+        await lmPut('assertions',{id:'lma_'+Date.now().toString(36),friendId:cfg.id,kind:kd,text:tx,source:'canon',status:'current',theme:'手动置顶',confidence:1,createdAt:Date.now(),updatedAt:Date.now()});
+        toast('已写入认知');paint();
+      };
+      ov.querySelectorAll('[data-lm-dela]').forEach(b=>b.onclick=async()=>{await lmDel('assertions',b.getAttribute('data-lm-dela'));paint()});
+      ov.querySelectorAll('[data-lm-deld]').forEach(b=>b.onclick=async()=>{await lmDel('diaries',b.getAttribute('data-lm-deld'));paint()});
+      ov.querySelectorAll('[data-lm-comp]').forEach(b=>b.onclick=async()=>{
+        const tn=b.getAttribute('data-lm-comp');b.disabled=true;b.textContent='压缩中…';
+        try{await compressTheme(cfg,tn);toast('已生成主题报告：'+tn);paint()}catch(e){toast('压缩失败：'+e.message);paint()}
+      });
+      ov.querySelector('#lm-run-now').onclick=async function(){
+        this.disabled=true;this.textContent='整理中…';
+        try{const r=await extractFor(cfg,{forceRecent:true});toast(r.skipped?r.reason:('整理完成：日记'+(r.diary?'+1':'')+' 认知+'+r.assertions+' 状态+'+r.states));paint()}
+        catch(e){toast('整理失败：'+e.message);paint()}
+      };
+      ov.querySelector('#lm-imp-ib').onclick=async function(){
+        this.disabled=true;this.textContent='导入中…';
+        try{const r=await importFromIB(cfg);toast('导入完成：日记 +'+r.diaries+'，认知 +'+r.assertions);paint()}
+        catch(e){toast('导入失败：'+e.message);paint()}
+      };
+      ov.querySelector('#lm-exp-json').onclick=async function(){
+        const blob=new Blob([JSON.stringify({friendId:cfg.id,name:cfgName(cfg),states,assertions,themes,diaries},null,2)],{type:'application/json'});
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='linkmem_'+cfgName(cfg)+'.json';a.click();
+      };
+    }
+    paint();
+  }
+
+  function bindGlobalUI(){
+    try{
+      const c=getCfg();
+      const sw=$('lm-on');
+      if(sw){sw2(sw,c.enabled!==false);sw.addEventListener('click',()=>{const nx=!enabled();saveCfg({enabled:nx});sw2(sw,nx);toast(nx?'已启用 Link 记忆系统（已屏蔽 IB 旧记忆）':'已切回 IB 原版记忆系统')})}
+      const ev=$('lm-every');
+      if(ev){ev.value=String(c.autoEvery!=null?c.autoEvery:20);ev.addEventListener('change',()=>{saveCfg({autoEvery:parseInt(ev.value,10)||0});toast('自动整理间隔已更新')})}
+      const md=$('lm-model');
+      if(md&&typeof _cfgs!=='undefined'){
+        const fill=()=>{
+          const cur=getCfg().extractCfgId||'';
+          md.innerHTML='<option value="">复用当前角色模型</option>'+(_cfgs||[]).filter(x=>x&&x.id&&x.apiKey).map(x=>'<option value="'+x.id+'">'+cfgName(x)+' ('+(x.model||'')+')</option>').join('');
+          md.value=cur;
+        };
+        fill();setTimeout(fill,1500);
+        md.addEventListener('change',()=>{saveCfg({extractCfgId:md.value||''});toast('总结模型已保存')});
+      }
+    }catch(e){}
+  }
+
+  window.IBLinkMem={enabled,getCfg,saveCfg,extractFor,maybeAutoExtract,compressTheme,importFromIB,buildPromptBlock,openModal,lmGetByFriend,lmPut,lmDel};
+  setTimeout(bindGlobalUI,400);
 })();
 
 /* ═══ v55-m t10/t13：聊天记录管理（全部/按对话/按日）与 Token 仪表盘 ═══ */
