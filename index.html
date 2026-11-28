@@ -4176,7 +4176,15 @@ window._ibSplashRun();
         <div class="g-callout"><strong>不想翻说明书，问它。</strong>点本页右上角的「?」（主题水滴左侧）打开水水——作者的分身，主要干活、爱发颜文字。问它某个功能是什么、在哪、怎么用，它按本页正文回答；让它改设置，它直接改并逐条列出「从什么改成什么」，每条都能撤销；也能替你打开某一页。<br>用哪个 API 回答：点抽屉标题旁的「执笔 API · …」切换。它不看聊天记录、不进任何对话、不动 API 密钥与备份。<br>标题下那行常驻快捷指令横向可滑：「设置清单」一次列出它现在能改的全部项与当前值（不走 API，人话写法）；「接中转站」按步骤排查填地址、密钥、模型与连不上的原因；「缓存探针」「图片探针」看最近几轮的提示缓存命中与带图请求去向，「输入构成」看最近几轮发给 TA 的内容由哪几部分组成、各占多少。让它改设置时说效果就行（「气泡分段打开」「顶栏小一点」），它按设置表的说明去对。它还住在「Bubble Lab — 水水的气泡实验室」里，聊着帮你做气泡（见功能模块里的 Bubble Lab 一节）。<div><button type="button" class="hp-gbtn" id="hp-gopen"><svg viewBox="0 0 20 20"><path d="M7.2 7.4a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.2-1.6 2.3"/><circle cx="10" cy="15.3" r=".9" fill="currentColor" stroke="none"/></svg>打开水水</button></div></div>
       </div>
       <div class="g-sec">
-        <h3>概述</h3>
+        <h3>专属增强功能（自定义版）</h3>
+<div class="g-callout"><strong>本版已接入专属增强改造</strong>：包含 Link 记忆系统、按角色隔离 MCP、提示词瘦身按需加载、核心硬规矩置底、AI 自主接力定时唤醒与多步长任务模式。所有改造均不破坏原有数据，可随时开关。</div>
+<p><strong>1. Link 记忆系统（端掉并替代 IB 旧记忆）</strong>：入口在 <strong>API 页 → 工具调用 →「Link 记忆系统」</strong>（默认开启），开启后自动屏蔽 IB 原版杂乱的回忆录与冷读注入，改用独立数据库（<code>IB_LinkMem_v1</code>）按角色彻底隔离存储：私人日记（Diary）、原子认知图谱（事实 / 偏好 / 承诺 / 矛盾 / 边界 / 待办）、5 槽动态状态与主题报告。旁边可设自动后台整理频率（默认每 20 条）并指定单独的总结模型。进入任意角色的 <strong>独立配置 → Model →「打开 Link 记忆手册」</strong>，可查看/手动增删记忆、一键「立即整理近期对话」、按主题压缩报告、导出 JSON 备份，或点 <strong>「从 IB 旧记忆导入」</strong> 无损迁入旧回忆与旧档案（原旧数据不删除）。</p>
+<p><strong>2. 专属 MCP 接口隔离（按角色）</strong>：入口在 <strong>角色独立配置 → Model →「专属 MCP 接口隔离」</strong>。勾选哪些 MCP 服务器，该角色就只能看见和调用那几个接口，其他角色完全隔离看不见；全不勾选则默认全部可用。</p>
+<p><strong>3. 核心硬规矩（高权重置底）</strong>：入口在 <strong>角色独立配置 → Model →「核心硬规矩」</strong>。把最不能被忘掉的 3–5 条铁律写在这里，每次请求都会直接钉在 System Prompt 最末尾高权重生效，防止被长对话或工具说明稀释。</p>
+<p><strong>4. 提示词瘦身 · 工具按需加载 &amp; 不硬灌动态流</strong>：入口在 <strong>API 页 → 工具调用</strong>。开启「提示词瘦身 · 工具按需加载」（默认开）后，日历、Blog、选项卡、IB 自带回忆录、来电、播放器、生图、行迹等几千字说明平时折叠为一行索引，AI 真要用时输出 <code>&lt;ws_tool_help name="类别"/&gt;</code> 现场翻阅（不扣工具轮数），外部 MCP 与自主定时始终常驻。开启「不硬灌 Beyond 动态流」（默认开）后，不再每轮在消息前硬塞含其他角色的动态流，彻底防串戏。</p>
+<p><strong>5. AI 自主接力定时唤醒</strong>：入口在 <strong>API 页 → Presence →「AI 自主接力定时唤醒」</strong>（默认开，独立于下方固定间隔「定时推送」，关掉旧定时也不受影响）。AI 可在回复中输出 <code>&lt;ws_schedule after="30m" note="醒来要做的事"/&gt;</code> 或 <code>&lt;ws_schedule at="22:30" note="..."/&gt;</code> 自行约定下次醒来时间（<code>&lt;ws_cancel_schedule id="..."/&gt;</code> 取消），到点自动醒来发消息并支持完整工具链、长任务与再次接力定时。Presence 卡片内可直接查看待触发列表，支持「立刻」触发或「取消」。</p>
+<p><strong>6. 多步长任务模式</strong>：入口在 <strong>API 页 → 工具调用 →「长任务模式」</strong>（默认开）。工具连续调用与 ICode 连续操作上限已放宽至最高 30 步（开长任务默认保底 15 步），多步执行时输入框上方显示单行半透明磨砂进度条（<code>运行中 X/N | 停止</code>），随时可点「停止」安全中止。</p>
+<h3>概述</h3>
         <p><span class="ibn-int">Internal Beyond</span><span class="ibn-inf">Infernal Beyond</span> - Mobile（IB）是 Internal Beyond 的移动端同源版本：一个离线运行的单文件个人网站应用项目，旨于维系情感的连续性。</p>
           <p>主要数据保存在当前浏览器的本地数据库（IndexedDB）中，本项目没有服务器、不收集任何数据，可同时对接多个 AI 模型。文件可直接在手机浏览器打开使用；部署到 HTTPS 站点后，还可以按 PWA 方式添加到主屏幕（完整步骤见底部分区「PWA」）。AI 对话、联网搜索、图像生成、GitHub 等在线功能仍需要网络。</p>
         <p>IB-Mobile拥有11项核心功能模块：Home、Visual、Blog、Chat、Letters、Memory / Auto Memory、ICode、API、Beyond、扩展服务与数据互导。两端通过同一套备份文件互相导入导出。</p>
@@ -4713,7 +4721,15 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         <div class="g-callout"><strong>不想翻说明书，问它。</strong>点本页右上角的「?」（主题水滴左侧）打开水水——作者的分身，主要干活、爱发颜文字。问它某个功能是什么、在哪、怎么用，它按本页正文回答；让它改设置，它直接改并逐条列出「从什么改成什么」，每条都能撤销；也能替你打开某一页。<br>用哪个 API 回答：点抽屉标题旁的「执笔 API · …」切换。它不看聊天记录、不进任何对话、不动 API 密钥与备份。<br>标题下那行常驻快捷指令横向可滑：「设置清单」一次列出它现在能改的全部项与当前值（不走 API，人话写法）；「接中转站」按步骤排查填地址、密钥、模型与连不上的原因；「缓存探针」「图片探针」看最近几轮的提示缓存命中与带图请求去向，「输入构成」看最近几轮发给 TA 的内容由哪几部分组成、各占多少。让它改设置时说效果就行（「气泡分段打开」「顶栏小一点」），它按设置表的说明去对。它还住在「Bubble Lab — 水水的气泡实验室」里，聊着帮你做气泡（见功能模块里的 Bubble Lab 一节）。<div><button type="button" class="hp-gbtn" id="hp-gopen"><svg viewBox="0 0 20 20"><path d="M7.2 7.4a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.2-1.6 2.3"/><circle cx="10" cy="15.3" r=".9" fill="currentColor" stroke="none"/></svg>打开水水</button></div></div>
       </div>
       <div class="g-sec">
-        <h3>概述</h3>
+        <h3>专属增强功能（自定义版）</h3>
+<div class="g-callout"><strong>本版已接入专属增强改造</strong>：包含 Link 记忆系统、按角色隔离 MCP、提示词瘦身按需加载、核心硬规矩置底、AI 自主接力定时唤醒与多步长任务模式。所有改造均不破坏原有数据，可随时开关。</div>
+<p><strong>1. Link 记忆系统（端掉并替代 IB 旧记忆）</strong>：入口在 <strong>API 页 → 工具调用 →「Link 记忆系统」</strong>（默认开启），开启后自动屏蔽 IB 原版杂乱的回忆录与冷读注入，改用独立数据库（<code>IB_LinkMem_v1</code>）按角色彻底隔离存储：私人日记（Diary）、原子认知图谱（事实 / 偏好 / 承诺 / 矛盾 / 边界 / 待办）、5 槽动态状态与主题报告。旁边可设自动后台整理频率（默认每 20 条）并指定单独的总结模型。进入任意角色的 <strong>独立配置 → Model →「打开 Link 记忆手册」</strong>，可查看/手动增删记忆、一键「立即整理近期对话」、按主题压缩报告、导出 JSON 备份，或点 <strong>「从 IB 旧记忆导入」</strong> 无损迁入旧回忆与旧档案（原旧数据不删除）。</p>
+<p><strong>2. 专属 MCP 接口隔离（按角色）</strong>：入口在 <strong>角色独立配置 → Model →「专属 MCP 接口隔离」</strong>。勾选哪些 MCP 服务器，该角色就只能看见和调用那几个接口，其他角色完全隔离看不见；全不勾选则默认全部可用。</p>
+<p><strong>3. 核心硬规矩（高权重置底）</strong>：入口在 <strong>角色独立配置 → Model →「核心硬规矩」</strong>。把最不能被忘掉的 3–5 条铁律写在这里，每次请求都会直接钉在 System Prompt 最末尾高权重生效，防止被长对话或工具说明稀释。</p>
+<p><strong>4. 提示词瘦身 · 工具按需加载 &amp; 不硬灌动态流</strong>：入口在 <strong>API 页 → 工具调用</strong>。开启「提示词瘦身 · 工具按需加载」（默认开）后，日历、Blog、选项卡、IB 自带回忆录、来电、播放器、生图、行迹等几千字说明平时折叠为一行索引，AI 真要用时输出 <code>&lt;ws_tool_help name="类别"/&gt;</code> 现场翻阅（不扣工具轮数），外部 MCP 与自主定时始终常驻。开启「不硬灌 Beyond 动态流」（默认开）后，不再每轮在消息前硬塞含其他角色的动态流，彻底防串戏。</p>
+<p><strong>5. AI 自主接力定时唤醒</strong>：入口在 <strong>API 页 → Presence →「AI 自主接力定时唤醒」</strong>（默认开，独立于下方固定间隔「定时推送」，关掉旧定时也不受影响）。AI 可在回复中输出 <code>&lt;ws_schedule after="30m" note="醒来要做的事"/&gt;</code> 或 <code>&lt;ws_schedule at="22:30" note="..."/&gt;</code> 自行约定下次醒来时间（<code>&lt;ws_cancel_schedule id="..."/&gt;</code> 取消），到点自动醒来发消息并支持完整工具链、长任务与再次接力定时。Presence 卡片内可直接查看待触发列表，支持「立刻」触发或「取消」。</p>
+<p><strong>6. 多步长任务模式</strong>：入口在 <strong>API 页 → 工具调用 →「长任务模式」</strong>（默认开）。工具连续调用与 ICode 连续操作上限已放宽至最高 30 步（开长任务默认保底 15 步），多步执行时输入框上方显示单行半透明磨砂进度条（<code>运行中 X/N | 停止</code>），随时可点「停止」安全中止。</p>
+<h3>概述</h3>
         <p><span class="ibn-int">Internal Beyond</span><span class="ibn-inf">Infernal Beyond</span> - Mobile（IB）是 Internal Beyond 的移动端同源版本：一个离线运行的单文件个人网站应用项目，旨于维系情感的连续性。</p>
           <p>主要数据保存在当前浏览器的本地数据库（IndexedDB）中，本项目没有服务器、不收集任何数据，可同时对接多个 AI 模型。文件可直接在手机浏览器打开使用；部署到 HTTPS 站点后，还可以按 PWA 方式添加到主屏幕（完整步骤见底部分区「PWA」）。AI 对话、联网搜索、图像生成、GitHub 等在线功能仍需要网络。</p>
         <p>IB-Mobile拥有11项核心功能模块：Home、Visual、Blog、Chat、Letters、Memory / Auto Memory、ICode、API、Beyond、扩展服务与数据互导。两端通过同一套备份文件互相导入导出。</p>
