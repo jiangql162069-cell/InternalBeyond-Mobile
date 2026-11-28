@@ -5849,6 +5849,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         <div class="f-group" style="margin:8px 0 6px"><label>工具连续调用轮数 <span class="lb-note">（默认 2；长任务可设 10–30；0 = 关闭续答）</span></label>
           <div class="sel"><select id="out-tools"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20（长任务）</option><option value="30">30（深度长任务）</option></select></div></div>
         <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">长任务模式（自动多步执行）</div><div class="tog-s">开启后，工具连续调用自动保底 15 步（或按上方所选更高步数），对话中显示实时步数进度条并支持随时点「停止」中止。</div></div><div class="sw2" id="out-longtask"></div></div>
+        <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">提示词瘦身 · 工具按需加载</div><div class="tog-s">省 token 防人设稀释：日历、Blog、自带回忆录、选项卡、来电、播放器、生图等几千字说明书平时折叠，只留一行索引；TA 真要用时自动按需翻阅（不占工具轮数）。MCP 与自主定时仍常驻。</div></div><div class="sw2" id="out-slim"></div></div>
+        <div class="tog" style="margin:8px 0 6px"><div class="tog-m"><div class="tog-t">不硬灌 Beyond 动态流（防串戏）</div><div class="tog-s">开启后不再每轮在消息前硬塞最近 10 条含其他角色的动态流，避免把别的角色的语气和剧情带进当前对话。</div></div><div class="sw2" id="out-beyond-quiet"></div></div>
         <div class="f-group" style="margin:10px 0 6px"><label>蓝牙每回复调用上限 <span class="lb-note">（默认 4；0 = 不限）</span></label>
           <div class="sel"><select id="out-btcap"><option value="0">0（不限）</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="10">10</option></select></div></div><!-- v136-p：①两枚上限设置并排绑定（纯挪位，id 与存储键不变） -->
         <p class="hint">连续调用轮数：取数类指令（外部工具 / MCP / 记忆检索 / 定位 天气 手机状态 / 蓝牙读取 / 查看动态等）的结果立即回传，TA 在同一条回复后接着作答、并可再次调用，最多此轮数；动作类指令（写记忆 / 留便笺 / 写日历 / 蓝牙写入 / 发动态 / 播放器等）不触发续答，成败随你的下一条消息回传；设为 0 时取数类同样随下一条消息回传。蓝牙上限：同一条回复内 bt_read＋bt_write 的合计次数，超出的不执行并告知 TA；bt_status 查询不计数；开启「调用确认」后你点「执行」的调用不受限。写入 Blog 与生图执行完也会续答一次（不算动作类、也不在下方六枚按钮之列），只受轮数约束。<!-- v136-p：①文案精简合并（v84-m r1 / 手机端 / v135-p：#5 原两段说明并轨） --></p>
@@ -6549,6 +6551,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
     <div class="set-card">
       <div class="sc-t">Model — 模型行为</div><!-- v66-m t13：补齐分组标题，与其余卡片体例一致 -->
       <div class="f-group"><label>System Prompt <span class="lb-note">（选填）</span></label><textarea id="aset-sys" rows="5"></textarea></div>
+      <div class="f-group"><label>核心硬规矩 <span class="lb-note">（高权重置底 · 紧贴对话前生效，防稀释）</span></label><textarea id="aset-core-rules" rows="3" placeholder="放最不能忘的 3-5 条铁律，例如：遇事不滑跪先查工具、不复述用户台词…"></textarea></div>
       <div class="f-group" style="margin-bottom:0"><label>Temperature（创意度） <span class="lb-note" id="aset-temp-val">1.0</span></label>
         <input type="range" class="ib-range" id="aset-temp" min="0" max="2" step="0.1" value="1">
         <div style="display:flex;justify-content:space-between;font-size:0.64rem;color:var(--tx3);margin-top:2px"><span>精准</span><span>创意</span></div>
@@ -8547,6 +8550,7 @@ function segmentAiText(text){
     else if(tag==='call'){op.say=wsAttr(attrs,'say')||wsAttr(attrs,'reason')}
     else if(tag==='schedule'){op.after=wsAttr(attrs,'after')||wsAttr(attrs,'delay')||wsAttr(attrs,'in');op.at=wsAttr(attrs,'at')||wsAttr(attrs,'time');op.note=wsAttr(attrs,'note')||wsAttr(attrs,'prompt')||wsAttr(attrs,'reason')||body.trim();op.schedId=wsAttr(attrs,'id');op.urgent=/^(true|1|yes|是)$/i.test(wsAttr(attrs,'urgent'))}
     else if(tag==='cancel_schedule'){op.schedId=wsAttr(attrs,'id');op.all=/^(true|1|yes|是)$/i.test(wsAttr(attrs,'all'))}
+    else if(tag==='tool_help'){op.name=wsAttr(attrs,'name')||wsAttr(attrs,'tool')||wsAttr(attrs,'cat')||body.trim()}
     else{op.path=wsAttr(attrs,'path')}
     if(!WS_META[tag]){op.tag=tag;op.type='unknown'}
     segs.push({type:'op',op:op});
@@ -10362,7 +10366,7 @@ function bindImgTaps(root){
       document.getElementById('imgview').classList.add('show')});
   });
 }
-const WS_META={score:['','Serenade · 夜曲'],unknown:['','未识别的指令'],delete:['','删文件'],call:['','来电邀请'],schedule:['','自主定时唤醒'],cancel_schedule:['','取消自主定时'],help:['','ICode Skill'],project:['','建项目'],read:['','读文件'],search:['','检索工作区'],ctx:['','读取上下文'],create:['','建文件'],edit:['','改文件'],run:['','跑代码'],gen_image:['','生成图片'],gen_video:['','生成视频'],make_docx:['','生成 Word'],make_pdf:['','生成 PDF'],make_xlsx:['','生成表格'],tool:['','调用工具'],ask:['','选项卡'],mem_search:['','检索记忆库'],mem_source:['','翻出处'],mem_write:['','写入记忆库'],blog_write:['','写入 Blog'],blog_edit:['','修改 Blog'],trip:['','Map · 出发'],trip_note:['','Map · 游记'],sticker:['','表情包'],cal_add:['','写入日历'],cal_edit:['','修改日历'],cal_del:['','移除日程'],cal_meet:['','更正纪念日'],cal_list:['','查询日程'],beyond_view:['','查看动态'],post:['','发布动态'],comment:['','评论动态'],repost:['','转发动态'],sig:['','更新签名'],music:['','播放器'],weather:['','天气'],loc:['','定位'],phone:['','手机状态'],payreq:['','支付请求'],beyond_inbox:['','查询互动收件箱']};/* v49h-m：操作卡去 emoji，与电脑端一致靠左侧竖杠与文字标识 */
+const WS_META={score:['','Serenade · 夜曲'],unknown:['','未识别的指令'],delete:['','删文件'],call:['','来电邀请'],schedule:['','自主定时唤醒'],cancel_schedule:['','取消自主定时'],tool_help:['','按需查阅工具说明'],help:['','ICode Skill'],project:['','建项目'],read:['','读文件'],search:['','检索工作区'],ctx:['','读取上下文'],create:['','建文件'],edit:['','改文件'],run:['','跑代码'],gen_image:['','生成图片'],gen_video:['','生成视频'],make_docx:['','生成 Word'],make_pdf:['','生成 PDF'],make_xlsx:['','生成表格'],tool:['','调用工具'],ask:['','选项卡'],mem_search:['','检索记忆库'],mem_source:['','翻出处'],mem_write:['','写入记忆库'],blog_write:['','写入 Blog'],blog_edit:['','修改 Blog'],trip:['','Map · 出发'],trip_note:['','Map · 游记'],sticker:['','表情包'],cal_add:['','写入日历'],cal_edit:['','修改日历'],cal_del:['','移除日程'],cal_meet:['','更正纪念日'],cal_list:['','查询日程'],beyond_view:['','查看动态'],post:['','发布动态'],comment:['','评论动态'],repost:['','转发动态'],sig:['','更新签名'],music:['','播放器'],weather:['','天气'],loc:['','定位'],phone:['','手机状态'],payreq:['','支付请求'],beyond_inbox:['','查询互动收件箱']};/* v49h-m：操作卡去 emoji，与电脑端一致靠左侧竖杠与文字标识 */
 var WS_ICON={
   folder:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a2 2 0 0 1 2-2h3.17a2 2 0 0 1 1.41.59l1.42 1.41h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/></svg>',
   file:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6l-4-4z"/><path d="M12 2v4h4"/></svg>',
@@ -12539,10 +12543,10 @@ function _parseThinkAny(raw){
   return{thinking:(p.thinking||'').trim(),reply:(p.reply||'').trim()};
 }
 
-const _ST_TAGS='ws_score|ws_help|ws_create|ws_edit|ws_read|ws_project|ws_run|ws_tool|ws_gen_image|ws_make_docx|ws_make_pdf|ws_make_xlsx|ws_ask|ws_post|ws_comment|ws_music|ws_weather|ws_sig|ws_mem_write|ws_blog_write|ws_blog_edit|ws_trip_note|ws_trip|ws_sticker|ws_mem_search|ws_cal_add|ws_cal_edit|ws_cal_del|ws_cal_meet|ws_cal_list|ws_beyond_view|ws_repost|ws_loc|ws_phone|ws_payreq|ws_beyond_inbox|ws_search|ws_ctx|cal_note|mem_create|mem_update|mem_delete|ws_call|ws_schedule|ws_cancel_schedule|ws_delete|ibvoice|ws_[a-z][a-z0-9_]*';/* v81-m r7：+ws_sig；v72-m：+Beyond/播放器/天气；v74-m r5：+记忆库写入/检索 */
+const _ST_TAGS='ws_score|ws_help|ws_create|ws_edit|ws_read|ws_project|ws_run|ws_tool|ws_gen_image|ws_make_docx|ws_make_pdf|ws_make_xlsx|ws_ask|ws_post|ws_comment|ws_music|ws_weather|ws_sig|ws_mem_write|ws_blog_write|ws_blog_edit|ws_trip_note|ws_trip|ws_sticker|ws_mem_search|ws_cal_add|ws_cal_edit|ws_cal_del|ws_cal_meet|ws_cal_list|ws_beyond_view|ws_repost|ws_loc|ws_phone|ws_payreq|ws_beyond_inbox|ws_search|ws_ctx|cal_note|mem_create|mem_update|mem_delete|ws_call|ws_schedule|ws_cancel_schedule|ws_tool_help|ws_delete|ibvoice|ws_[a-z][a-z0-9_]*';/* v81-m r7：+ws_sig；v72-m：+Beyond/播放器/天气；v74-m r5：+记忆库写入/检索 */
 function _stName(attrs){const m=String(attrs||'').match(/(?:path|file|filename|name|title)="([^"]*)"/i);return m?m[1]:''}
 function _stLabel(tag,attrs,busy){
-  const map={ws_score:'Serenade · 夜曲',ws_traces:'查看行迹',ws_schedule:'设定自主定时',ws_cancel_schedule:'取消自主定时',ws_help:'读取 ICode Skill',ws_create:'创建文件',ws_edit:'编辑文件',ws_read:'读取文件',ws_delete:'删除文件',ws_project:'创建项目',ws_run:'跑代码',ws_tool:'调用工具',ws_gen_image:'生成图像',ws_make_docx:'生成 Word',ws_make_pdf:'生成 PDF',ws_make_xlsx:'生成表格',ws_ask:'选项卡',ws_post:'发布动态',ws_comment:'评论动态',ws_music:'播放器',ws_weather:'天气',ws_sig:'更新签名',ws_mem_write:'写入记忆库',ws_blog_write:'写入 Blog',ws_blog_edit:'修改 Blog',ws_sticker:'表情包',ws_mem_search:'检索记忆库',ws_mem_source:'翻出处',ws_cal_add:'写入日历',ws_cal_edit:'修改日历',ws_cal_del:'移除日程',ws_cal_meet:'更正纪念日',ws_cal_list:'查询日程',ws_beyond_view:'查看动态',ws_repost:'转发动态',ws_loc:'定位',ws_phone:'手机状态',ws_beyond_inbox:'查询互动收件箱',ws_search:'检索工作区',ws_ctx:'读取上下文',ws_payreq:'支付请求',cal_note:'留下便笺',mem_create:'写入记忆',mem_update:'更新记忆',mem_delete:'删除记忆'};/* v82-m r2：文案与收尾操作卡（WS_META）同词 */
+  const map={ws_score:'Serenade · 夜曲',ws_traces:'查看行迹',ws_schedule:'设定自主定时',ws_cancel_schedule:'取消自主定时',ws_tool_help:'查阅工具说明',ws_help:'读取 ICode Skill',ws_create:'创建文件',ws_edit:'编辑文件',ws_read:'读取文件',ws_delete:'删除文件',ws_project:'创建项目',ws_run:'跑代码',ws_tool:'调用工具',ws_gen_image:'生成图像',ws_make_docx:'生成 Word',ws_make_pdf:'生成 PDF',ws_make_xlsx:'生成表格',ws_ask:'选项卡',ws_post:'发布动态',ws_comment:'评论动态',ws_music:'播放器',ws_weather:'天气',ws_sig:'更新签名',ws_mem_write:'写入记忆库',ws_blog_write:'写入 Blog',ws_blog_edit:'修改 Blog',ws_sticker:'表情包',ws_mem_search:'检索记忆库',ws_mem_source:'翻出处',ws_cal_add:'写入日历',ws_cal_edit:'修改日历',ws_cal_del:'移除日程',ws_cal_meet:'更正纪念日',ws_cal_list:'查询日程',ws_beyond_view:'查看动态',ws_repost:'转发动态',ws_loc:'定位',ws_phone:'手机状态',ws_beyond_inbox:'查询互动收件箱',ws_search:'检索工作区',ws_ctx:'读取上下文',ws_payreq:'支付请求',cal_note:'留下便笺',mem_create:'写入记忆',mem_update:'更新记忆',mem_delete:'删除记忆'};/* v82-m r2：文案与收尾操作卡（WS_META）同词 */
   const n=_stName(attrs),base=(tag==='ws_blog_edit'&&/\/\s*$/.test(String(attrs||'')))?'读取日志':(map[tag]||tag);/* v266-p：自闭合 ws_blog_edit＝读回全文，芯片不再写「修改 Blog」 */
   return (busy?'正在'+base:base)+(n?(' · '+n):'')+(busy?'…':'');
 }
@@ -13286,20 +13290,26 @@ async function genReply(cfg,internalCtx){
       if(_clE.vbOn&&cfg&&!cfg._group)parts.push(_ibVoiceClause(_clE.vbLang||'')+(typeof _ibToneClause==='function'?_ibToneClause(cfg):''));/* 语音条协议按每 AI 开关注入；群聊不注入 */
     }catch(e){}
     if(_quietM)try{const _clS9=await loadCALL();const _clE9=_callEffMerge(_clS9,(cfg&&cfg.id)||'');if(_clE9&&_clE9.vbOn&&cfg&&!cfg._group)parts.push(_ibVoiceClause(_clE9.vbLang||'')+(typeof _ibToneClause==='function'?_ibToneClause(cfg):''))}catch(e){}
-    if(!_quietM)try{const _clSp=await loadCALL();
-      if(_clSp&&_clSp.on!==false&&cfg&&!cfg._group&&_clSp.perApi&&_clSp.perApi[cfg.id]&&_clSp.perApi[cfg.id].procall)parts.push(_PROCALL_INSTR_BLOCK);
-      try{if(!_quietM&&cfg&&!cfg._group&&window._ibSched&&window._ibSched.enabled()){var _sb9=window._ibSched.instrFor(cfg.id);if(_sb9)parts.push(_sb9)}}catch(e){}
-    }catch(e){}/* 通话协议（默认开；关掉开关即整块摘除）；外语子句按当前 API 的有效朗读语言 */
-    if(!_quietM)parts.push(_VOICEMSG_TONE_NOTE.replace(/^\n+/,''));/* v327-p：语音消息声学语气说明常驻（非安静频道），与手机端同位 */
-    if(!_quietM)try{var _tr9=(window._ibTrc&&_ibTrc.instr)?_ibTrc.instr(cfg):'';if(_tr9)parts.push(_tr9)}catch(e){}
-    if(!_quietM&&_wsFineOn())parts.push(_WS_FINE_INSTR_BLOCK);/* v88-m 任务④ */
-    if(!_quietM&&await _askGlobalGetM())parts.push(_ASK_INSTR_BLOCK);/* v66-m：与电脑端共用 askGlobal */
-    try{const _advI=await _ibAdvGet();if(!_quietM&&cfg&&cfg.memSearch&&_memOn)parts.push(_MEMSEARCH_INSTR_BLOCK.replace(/^\n+/,''));/* v319-p：按 TA */if(!_quietM&&_advI.calWrite)parts.push(_CALWRITE_INSTR_BLOCK.replace(/^\n+/,''));if(!_quietM&&_advI.blogWrite)parts.push(_BLOGWRITE_INSTR_BLOCK.replace(/^\n+/,''));if(cfg&&cfg.memWrite&&amEnabled(cfg)&&!cfg.amRecordOnly)parts.push(_MEMROUTE_INSTR_BLOCK_M(_amUserName()));/* v316-p：两套写入都开着时先说清写在哪 */if(cfg&&cfg.memWrite)parts.push(_MEMWRITE_INSTR_BLOCK.replace(/^\n+/,''));try{const _im9=window._ibImgMemM&&window._ibImgMemM.block(cfg);if(_im9)parts.push(_im9)}catch(e){}/* v397-p：【图片记忆】跟在【回忆录】后面（开着、能识图、单聊才给；切换＝这位 TA 重建一次缓存） */}catch(e){}
-    if(!_quietM&&_mp.imggen&&_mp.imggen.on&&_igOK(cfg))parts.push(_IMGGEN_INSTR_BLOCK);
-    if(!_quietM&&_mp.vidgen&&_mp.vidgen.on&&cfg&&!cfg._group&&window._ibVid){try{var _vb9=window._ibVid.instr();if(_vb9)parts.push(_vb9)}catch(e){}}
-    if(!_quietM&&cfg&&!cfg._group)try{var _stkB9=window._ibStkBlockM?window._ibStkBlockM(cfg):'';if(_stkB9)parts.push(_stkB9)}catch(e){}/* v246-p：表情包块 */
-    try{if(!_quietM&&_mp.musicAi&&_mp.musicAi.ctl)parts.push(_MUSIC_INSTR_BLOCK_M+((typeof _ncmInstrM==='function')?_ncmInstrM():'')+((typeof _qqmInstrM==='function')?_qqmInstrM():''))}catch(e){}/* v88-m 第二刀①：播放器协议上移 System *//* v204-p：网易云模式下追加逐项开放的网易云指令块 */
-    try{if(!_quietM&&cfg&&cfg.beyond&&cfg.beyond.on&&await _ibfMaster())parts.push(await _ibBeyondInstrM(cfg))}catch(e){}/* v88-m 第二刀②：Beyond 操作协议上移 System，Tail 只留动态与签名数据 */
+    await loadOUT();
+    const _slimOn=(_out&&_out.slimPrompt!==false);
+    try{if(!_quietM&&cfg&&!cfg._group&&window._ibSched&&window._ibSched.enabled()){var _sb9=window._ibSched.instrFor(cfg.id);if(_sb9)parts.push(_sb9)}}catch(e){}
+    if(!_quietM&&_slimOn){
+      parts.push('【内置功能按需查阅（省 token 模式）】日历(cal)、Blog(blog)、选项卡(ask)、IB自带回忆录(mem)、播放器(music)、主动来电(call)、生图(img)、视频(vid)、工作区检索(fine)、Beyond动态(beyond)、行迹(traces)的详细标签说明默认折叠。需要用到某项时，先输出 <ws_tool_help name="类别"/>（如 <ws_tool_help name="cal"/>）获取完整用法后再调用，查阅本身不消耗工具轮数。外部 MCP 工具与自主定时不受影响，可直接调用。');
+    }else{
+      if(!_quietM)try{const _clSp=await loadCALL();
+        if(_clSp&&_clSp.on!==false&&cfg&&!cfg._group&&_clSp.perApi&&_clSp.perApi[cfg.id]&&_clSp.perApi[cfg.id].procall)parts.push(_PROCALL_INSTR_BLOCK);
+      }catch(e){}
+      if(!_quietM)parts.push(_VOICEMSG_TONE_NOTE.replace(/^\n+/,''));
+      if(!_quietM)try{var _tr9=(window._ibTrc&&_ibTrc.instr)?_ibTrc.instr(cfg):'';if(_tr9)parts.push(_tr9)}catch(e){}
+      if(!_quietM&&_wsFineOn())parts.push(_WS_FINE_INSTR_BLOCK);
+      if(!_quietM&&await _askGlobalGetM())parts.push(_ASK_INSTR_BLOCK);
+      try{const _advI=await _ibAdvGet();if(!_quietM&&cfg&&cfg.memSearch&&_memOn)parts.push(_MEMSEARCH_INSTR_BLOCK.replace(/^\n+/,''));if(!_quietM&&_advI.calWrite)parts.push(_CALWRITE_INSTR_BLOCK.replace(/^\n+/,''));if(!_quietM&&_advI.blogWrite)parts.push(_BLOGWRITE_INSTR_BLOCK.replace(/^\n+/,''));if(cfg&&cfg.memWrite&&amEnabled(cfg)&&!cfg.amRecordOnly)parts.push(_MEMROUTE_INSTR_BLOCK_M(_amUserName()));if(cfg&&cfg.memWrite)parts.push(_MEMWRITE_INSTR_BLOCK.replace(/^\n+/,''));try{const _im9=window._ibImgMemM&&window._ibImgMemM.block(cfg);if(_im9)parts.push(_im9)}catch(e){}}catch(e){}
+      if(!_quietM&&_mp.imggen&&_mp.imggen.on&&_igOK(cfg))parts.push(_IMGGEN_INSTR_BLOCK);
+      if(!_quietM&&_mp.vidgen&&_mp.vidgen.on&&cfg&&!cfg._group&&window._ibVid){try{var _vb9=window._ibVid.instr();if(_vb9)parts.push(_vb9)}catch(e){}}
+      if(!_quietM&&cfg&&!cfg._group)try{var _stkB9=window._ibStkBlockM?window._ibStkBlockM(cfg):'';if(_stkB9)parts.push(_stkB9)}catch(e){}
+      try{if(!_quietM&&_mp.musicAi&&_mp.musicAi.ctl)parts.push(_MUSIC_INSTR_BLOCK_M+((typeof _ncmInstrM==='function')?_ncmInstrM():'')+((typeof _qqmInstrM==='function')?_qqmInstrM():''))}catch(e){}
+      try{if(!_quietM&&cfg&&cfg.beyond&&cfg.beyond.on&&await _ibfMaster())parts.push(await _ibBeyondInstrM(cfg))}catch(e){}
+    }
     /* v89-m：联网搜索使用边界已按用户决定移除（不再注入任何"何时不该搜"说明） */
     try{if(window._ibAppSysM&&window._ibAppSysM.text&&(!window._ibAppSysM.cfgId||window._ibAppSysM.cfgId===cfg.id))parts.push(String(window._ibAppSysM.text))}catch(e){}/* v189-p：桌面 APP 常驻说明（随 ctx.sys.set 整块进 System，切换即重建一次缓存） */
       /* v317-p：system 块二改在记忆块之后再拼（要先知道冷读块里有谁），见 hist 之后 */
@@ -13328,7 +13338,8 @@ async function genReply(cfg,internalCtx){
         _memTailM=buildMemBlock([],cfg.id,await loadMS(),undefined,undefined,_q9,{uname:_amUserName(),record:'defer',scope:_scp9,names:_nm9,winIds:_wid9,winFrom:_wfr9,qvec:_qv9&&_qv9.vec,vecDeg:!!(_qv9&&_qv9.deg),vecWhy:(_qv9&&_qv9.why)||'',am:amBlock.pool})||'';try{if(window._ibImgMemM&&_memTailM)_memTailM+=await window._ibImgMemM.tail(cfg,window._ibMemSelM)}catch(e){}/* v397-p：想起的记忆连着图时单列一段 */
         _amDyn9=(window._ibMemSelM&&window._ibMemSelM.amBlock)||'';_memHit9=_memHitFromSelM(window._ibMemSelM);_memCommit9=(window._ibMemSelM&&window._ibMemSelM.commit)||null}catch(e){try{console.error('[IBMem] genReply am gate failed',e)}catch(x){}}
     }
-    const _amCore9=_cold9?String(_cold9.am||''):((amBlock&&amBlock.stable)||'');const _chapTx9=_chapTextM(_chap9);/* v322-p：前情提要在块二、最后说明之前；没开或没有章时一字不加 */parts.push(_SYS_SPLIT_M+(_amCore9?_amCore9+'\n\n':'')+((_cold9&&_cold9.text)?_cold9.text+'\n\n':'')+(_chapTx9?_chapTx9+'\n\n':'')+_IB_PERSONA_LOCK.replace(/^\n+/,''));
+    const _amCore9=_cold9?String(_cold9.am||''):((amBlock&&amBlock.stable)||'');const _chapTx9=_chapTextM(_chap9);/* v322-p：前情提要在块二、最后说明之前；没开或没有章时一字不加 */const _cr9=(cfg&&cfg.coreRules&&String(cfg.coreRules).trim())?('\n\n【核心硬规矩 · 最高优先级（务必优先遵守，不得被惯性覆盖）】\n'+String(cfg.coreRules).trim()):'';
+    parts.push(_SYS_SPLIT_M+(_amCore9?_amCore9+'\n\n':'')+((_cold9&&_cold9.text)?_cold9.text+'\n\n':'')+(_chapTx9?_chapTx9+'\n\n':'')+_IB_PERSONA_LOCK.replace(/^\n+/,'')+_cr9);
     {let _pe=parts.length;if(_pe>_ctxP1&&String(parts[_pe-1]||'').indexOf(_SYS_SPLIT_M)===0)_pe--;_ctxT.add('dm.sys.protocols',parts.slice(_ctxP1,_pe).filter(Boolean).join('\n\n'))}_ctxT.add('dm.sys2.amcore',_amCore9);_ctxT.add('dm.sys2.cold',(_cold9&&_cold9.text)||'');_ctxT.add('dm.sys2.chap',_chapTx9);_ctxT.add('dm.sys2.persona',_IB_PERSONA_LOCK.replace(/^\n+/,''));/* v353-p：协议区截到块二之前；块二四块与缓存断点对齐 */
     const sys=parts.filter(Boolean).join('\n\n');
     {const _k9=sys.indexOf(_SYS_SPLIT_M);_ctxT.seg(_k9<0?sys:sys.slice(0,_k9),_k9<0?'':sys.slice(_k9+1))}
@@ -13547,7 +13558,7 @@ async function execToolOp(op){
   if(!tool)return{ok:false,detail:'未找到名为「'+name+'」的工具'};
   return await ibToolFetch(tool,args);
 }
-const EXEC_WS={unknown:1,delete:1,help:1,tool:1,search:1,ctx:1,gen_image:1,gen_video:1,project:1,read:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,mem_search:1,mem_source:1,mem_write:1,blog_write:1,blog_edit:1,trip:1,trip_note:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,cal_list:1,beyond_view:1,call:1,schedule:1,cancel_schedule:1};
+const EXEC_WS={unknown:1,delete:1,help:1,tool:1,search:1,ctx:1,gen_image:1,gen_video:1,project:1,read:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,mem_search:1,mem_source:1,mem_write:1,blog_write:1,blog_edit:1,trip:1,trip_note:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,cal_list:1,beyond_view:1,call:1,schedule:1,cancel_schedule:1,tool_help:1};
 const WORKSPACE_EXEC_M={help:1,project:1,read:1,search:1,ctx:1,create:1,edit:1,make_docx:1,make_pdf:1,make_xlsx:1,delete:1};
 const _WS_SIDE_EFFECT_M={delete:1,trip_note:1,mem_write:1,cal_add:1,cal_edit:1,cal_del:1,cal_meet:1,call:1,schedule:1,cancel_schedule:1};/* v327-p：游记写入与来电属动作类 */
 function _wsSideEffectM(r){if(!r)return false;if(r.type==='trip_note'&&r.mode==='read')return false;/* v327-p：读回游记是取数，不是动作 */if(_WS_SIDE_EFFECT_M[r.type])return true;if(r.type==='tool'&&/^bt_write$/i.test(String(r.name||'')))return true;return false}
@@ -13808,7 +13819,7 @@ async function _runToolLoopStateM(st){
     const _trigR=pending.filter(r=>!_wsSideEffectM(r)&&_wsTrigOnM(_wsTrigKindM(r))),_trigQ=gw9.filter(x=>!x.act&&_wsTrigOnM('env'));/* v133-p：逐类开关并入判定 */
     if(!_trigR.length&&!_trigQ.length){st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);return}
     if(pending.some(r=>WORKSPACE_EXEC_M[r.type]))st.wsMode=true;
-    const onlyHelp=pending.length?pending.every(r=>r.type==='help'):false;/* v124-p：#1 纯信箱续答按普通轮计入 toolRounds 配额 */
+    const onlyHelp=pending.length?pending.every(r=>r.type==='help'||r.type==='tool_help'):false;/* v124-p：#1 纯信箱续答按普通轮计入 toolRounds 配额 */
     const cap=st.wsMode?st.wsCap:st.toolCap;
     if(!onlyHelp&&st.used>=cap&&!(_trigR.some(r=>r.type==='trip'&&r.ok)&&(st.trB=(st.trB||0)+1)<=2)){st.waitingConfirm=false;_wsLoopStateM.delete(st.rootAm.id);return}/* v327-p：出发拿到资料这一步总要续答（最多两次） */
     var _stepNo=st.used+1;
@@ -15696,6 +15707,7 @@ function openAset(c){
   const k=$('aset-key');k.value=c?(c.apiKey||''):'';k.type='password';
   $('aset-eye').textContent='显示';
   $('aset-sys').value=c?(c.systemPrompt||''):'';
+  if($('aset-core-rules'))$('aset-core-rules').value=c?(c.coreRules||''):'';
   const t=c&&c.temperature!=null?c.temperature:1.0;
   $('aset-temp').value=t;$('aset-temp-val').textContent=Number(t).toFixed(1);rangeFill($('aset-temp'));
   sw2($('aset-stream'),c?c.streaming!==false:true);
@@ -15748,6 +15760,7 @@ $('aset-save').addEventListener('click',async()=>{
     model:$('aset-model').value.trim(),
     apiKey:$('aset-key').value.trim(),
     systemPrompt:$('aset-sys').value,
+    coreRules:$('aset-core-rules')?$('aset-core-rules').value.trim():'', 
     temperature:(function(){var _tv=parseFloat($('aset-temp').value);return isNaN(_tv)?1.0:_tv})(),
     autoMem:$('aset-am').classList.contains('on'),
     amRecordOnly:$('aset-am-mute').classList.contains('on'),memDedupLib:$('aset-mdup').classList.contains('on'),memHint:$('aset-mhint').classList.contains('on'),memHintOff:!$('aset-mhint').classList.contains('on'),amDedup:$('aset-amdup').classList.contains('on'),memSeat:(function(){var v=parseInt($('aset-mseat').value,10);return (v===1||v===2)?v:3})(),memGaze:$('aset-mgaze').classList.contains('on'),memSearch:$('aset-msearch').classList.contains('on'),memJudge:$('aset-mjudge').classList.contains('on'),memInject:$('aset-meminj').classList.contains('on'),/* v319-p：记忆一组 */
@@ -15956,6 +15969,8 @@ function _outTrigPaint(){try{var box=$('out-trig');if(!box)return;var t=(_out&&_
 try{var _otg=$('out-trig');if(_otg){loadOUT().then(_outTrigPaint);_otg.addEventListener('click',async function(ev){var b=ev.target.closest('.btn[data-k]');if(!b)return;await loadOUT();var k=b.getAttribute('data-k');var t=Object.assign({},_out.toolTrig||{});t[k]=(t[k]===false);_out.toolTrig=t;_outTrigPaint();try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}toast(t[k]===false?'已关闭该类的续答：结果随下一条消息回传':'已恢复该类的续答')})}}catch(e){}
 try{var _ot=$('out-tools');if(_ot){loadOUT().then(function(){_ot.value=String(_out.toolRounds!=null?_out.toolRounds:2)});_ot.addEventListener('change',async e=>{await loadOUT();_out.toolRounds=Math.max(0,Math.min(30,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v84-m r1：工具连续调用轮数（放宽至 30） */
 try{var _olt=$('out-longtask');if(_olt){loadOUT().then(function(){sw2(_olt,_out.longTask!==false)});_olt.addEventListener('click',async function(){await loadOUT();_out.longTask=(_out.longTask===false);sw2(_olt,_out.longTask!==false);try{await dbPut('apiSettings',_out);toast(_out.longTask!==false?'已开启长任务模式（自动多步执行）':'已关闭长任务模式')}catch(e){toast('保存失败')}})}}catch(e){}
+try{var _osl=$('out-slim');if(_osl){loadOUT().then(function(){sw2(_osl,_out.slimPrompt!==false)});_osl.addEventListener('click',async function(){await loadOUT();_out.slimPrompt=(_out.slimPrompt===false);sw2(_osl,_out.slimPrompt!==false);try{await dbPut('apiSettings',_out);toast(_out.slimPrompt!==false?'已开启提示词瘦身（内置工具按需加载）':'已关闭提示词瘦身（恢复全量说明）')}catch(e){toast('保存失败')}})}}catch(e){}
+try{var _obq=$('out-beyond-quiet');if(_obq){loadOUT().then(function(){sw2(_obq,_out.beyondQuiet!==false)});_obq.addEventListener('click',async function(){await loadOUT();_out.beyondQuiet=(_out.beyondQuiet===false);sw2(_obq,_out.beyondQuiet!==false);try{await dbPut('apiSettings',_out);toast(_out.beyondQuiet!==false?'已开启：不再每轮硬灌 Beyond 动态流':'已关闭：恢复每轮注入 Beyond 动态流')}catch(e){toast('保存失败')}})}}catch(e){}
 try{var _obc=$('out-btcap');if(_obc){loadOUT().then(function(){_obc.value=String(_out.btCap!=null?_out.btCap:4)});_obc.addEventListener('change',async e=>{await loadOUT();_out.btCap=Math.max(0,Math.min(10,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v135-p：#5 蓝牙每回复上限 */
 try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3)});_iwr.addEventListener('change',async function(){await loadOUT();_out.wsRounds=Math.max(0,Math.min(30,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数（放宽至 30），HELP 不计 */
 (async function(){try{await loadMP();var _pw=_mp.pwa||{};
@@ -19494,6 +19509,27 @@ async function execWsOpM(cfg,op){
   if(op.type==='traces'){if(!window._ibTrc||!_ibTrc.exec)return{ok:false,reason:'Map 没装好'};return await _ibTrc.exec(cfg,op)}
   if(op.type==='schedule'){if(!window._ibSched)return{ok:false,reason:'自主定时引擎未就绪'};return window._ibSched.addFromOp(cfg,op)}
   if(op.type==='cancel_schedule'){if(!window._ibSched)return{ok:false,reason:'自主定时引擎未就绪'};return window._ibSched.cancelFromOp(cfg,op)}
+  if(op.type==='tool_help'){
+    const raw=String(op.name||'').toLowerCase().trim();
+    const cats=raw?raw.split(/[\s,，|/]+/).filter(Boolean):['all'];
+    const docs=[];
+    const add=(k,txt)=>{if(txt)docs.push('=== '+k+' ===\n'+String(txt).trim())};
+    for(const c of cats){
+      if(c==='cal'||c==='calendar'||c==='日历'||c==='all')add('日历(cal)',typeof _CALWRITE_INSTR_BLOCK==='string'?_CALWRITE_INSTR_BLOCK:'');
+      if(c==='blog'||c==='日志'||c==='all')add('Blog(blog)',typeof _BLOGWRITE_INSTR_BLOCK==='string'?_BLOGWRITE_INSTR_BLOCK:'');
+      if(c==='ask'||c==='选项卡'||c==='all')add('选项卡(ask)',typeof _ASK_INSTR_BLOCK==='string'?_ASK_INSTR_BLOCK:'');
+      if(c==='mem'||c==='memory'||c==='记忆'||c==='回忆录'||c==='all')add('IB自带记忆(mem)',(typeof _MEMSEARCH_INSTR_BLOCK==='string'?_MEMSEARCH_INSTR_BLOCK:'')+'\n'+(typeof _MEMWRITE_INSTR_BLOCK==='string'?_MEMWRITE_INSTR_BLOCK:''));
+      if(c==='music'||c==='播放器'||c==='音乐'||c==='all')add('播放器(music)',(typeof _MUSIC_INSTR_BLOCK_M==='string'?_MUSIC_INSTR_BLOCK_M:'')+(typeof _ncmInstrM==='function'?_ncmInstrM():'')+(typeof _qqmInstrM==='function'?_qqmInstrM():''));
+      if(c==='call'||c==='来电'||c==='电话'||c==='all')add('主动来电(call)',typeof _PROCALL_INSTR_BLOCK==='string'?_PROCALL_INSTR_BLOCK:'');
+      if(c==='img'||c==='image'||c==='生图'||c==='all')add('图像生成(img)',typeof _IMGGEN_INSTR_BLOCK==='string'?_IMGGEN_INSTR_BLOCK:'');
+      if(c==='vid'||c==='video'||c==='视频')add('视频生成(vid)',(window._ibVid&&window._ibVid.instr)?window._ibVid.instr():'视频生成未开启');
+      if(c==='fine'||c==='search'||c==='工作区'||c==='all')add('精细文件工具(fine)',typeof _WS_FINE_INSTR_BLOCK==='string'?_WS_FINE_INSTR_BLOCK:'');
+      if(c==='traces'||c==='行迹'||c==='map')add('Map行迹(traces)',(window._ibTrc&&window._ibTrc.instr)?window._ibTrc.instr(cfg):'Map 行迹未开启');
+      if(c==='beyond'||c==='动态')add('Beyond动态(beyond)',(typeof _ibBeyondInstrM==='function')?(await _ibBeyondInstrM(cfg)):'Beyond 未开启');
+    }
+    if(!docs.length)return{ok:false,reason:'未找到类别「'+raw+'」。可选：cal, blog, ask, mem, music, call, img, vid, fine, traces, beyond'};
+    return{ok:true,label:'已查阅说明 · '+cats.join('/'),detail:'按需加载，不扣轮数',response:docs.join('\n\n')};
+  }
   if(op.type==='trip'||op.type==='trip_note'){if(!window.IBMap||!IBMap.tripExec)return{ok:false,reason:'Map 没装好'};return await IBMap.tripExec(cfg,op)}/* v327-p：Map 的出发、游记与行迹 */
   if(op.type==='blog_write')return await _ibBlogWriteExecM(cfg,op);/* v187-p */
   if(op.type==='blog_edit')return await _ibBlogEditExecM(cfg,op);/* v265-p */
@@ -21124,6 +21160,8 @@ async function buildBeyondTail(cfg){
   var pb=cfg.beyond||{};
   if(!pb.on)return '';
   var pa=(typeof mpAi==='function')?mpAi(cfg):null;
+  await loadOUT();
+  if(_out&&_out.beyondQuiet!==false)return '';
   var lim=(pa&&pa.ibfeedLimit!=null)?pa.ibfeedLimit:20;
   var seg=[];
   if(lim>0){
